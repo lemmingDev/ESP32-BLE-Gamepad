@@ -14,6 +14,8 @@ This library depends only on [NimBLE-Arduino](https://github.com/h2zero/NimBLE-A
 - ESP32-C3
 - ESP32-C6
 
+Each board is compiled against both the latest arduino-esp32 core (4.x) and the last 3.x release, so either core works.
+
 Other BLE-capable variants (e.g. ESP32-C2, ESP32-H2) are likely to work too, but aren't currently covered by CI. Note that plain ESP32-S2 has no Bluetooth radio at all, so it can't run this library.
 
 ## Mode Comparison
@@ -133,11 +135,11 @@ void loop() {
 1. Make sure you can use the ESP32 with the Arduino IDE. [Instructions can be found here.](https://github.com/espressif/arduino-esp32#installation-instructions)
 2. [Download the latest release of this library from the release page.](https://github.com/lemmingDev/ESP32-BLE-Gamepad/releases)
 3. In the Arduino IDE go to "Sketch" -> "Include Library" -> "Add .ZIP Library..." and select the file you just downloaded.
-4. In the Arduino IDE go to "Tools" -> "Manage Libraries..." -> Filter for "NimBLE-Arduino" by h2zero and install.
+4. In the Arduino IDE go to "Tools" -> "Manage Libraries..." -> Filter for "NimBLE-Arduino" by h2zero and install version 2.6.0 or newer (required for arduino-esp32 4.x; also works on 3.x and 2.x).
 5. (Optional, only for the `examples/NuS/` sketches) Install "NuS-NimBLE-Serial" by afpineda from the Library Manager as well.
 6. You can now go to "File" -> "Examples" -> "ESP32 BLE Gamepad" and select an example to get started.
 
-PlatformIO: add `h2zero/NimBLE-Arduino` to your `lib_deps` and `esp32:esp32` to your platform.
+PlatformIO: add `h2zero/NimBLE-Arduino@^2.6.0` to your `lib_deps` and `esp32:esp32` to your platform.
 
 ## Examples
 
@@ -263,7 +265,7 @@ Since version 3 of this library, the more efficient NimBLE library is used inste
 
 Since version 3, this library also supports a configurable HID descriptor, which allows users to customise how the device presents itself to the OS (number of buttons, hats, axes, sliders, simulation controls etc). See the examples for guidance.
 
-This version endeavors to be compatible with the latest released version of NimBLE-Arduino through the Arduino Library Manager.
+This version endeavors to be compatible with the latest released version of NimBLE-Arduino through the Arduino Library Manager. The minimum is NimBLE-Arduino 2.6.0: older releases do not compile on arduino-esp32 4.x (see [TroubleshootingGuide.md](TroubleshootingGuide.md#compile-errors-after-updating-to-arduino-esp32-4x)).
 
 ## License
 

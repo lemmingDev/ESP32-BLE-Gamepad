@@ -22,12 +22,12 @@ PlatformIO: add both to `lib_deps`:
 
 ```ini
 lib_deps =
-  h2zero/NimBLE-Arduino@^2.5.1
+  h2zero/NimBLE-Arduino@^2.6.0
   https://github.com/afpineda/NuS-NimBLE-Serial.git
 ```
 
 > **Version constraint:** NuS-NimBLE-Serial requires
-> `NimBLE-Arduino >= 2.1.0 && < 3.0.0`. This library pins `^2.5.1`
+> `NimBLE-Arduino >= 2.1.0 && < 3.0.0`. This library pins `^2.6.0`
 > (see `library.json`). Re-check compatibility when NimBLE-Arduino 3.x
 > releases and NuS-NimBLE-Serial adds 3.x support.
 
