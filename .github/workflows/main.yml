@@ -31,6 +31,12 @@ jobs:
       fail-fast: false
       matrix:
         board: [esp32, esp32s3, esp32c3, esp32c6]
+        # arduino-esp32 core versions to build against. "latest" tracks the
+        # current release (4.x, ESP-IDF 6); the pinned 3.x entry keeps the
+        # previous major covered so older-core users don't regress. Size
+        # reports/deltas are only produced for "latest" (see the `if:`s below)
+        # so the report-size-data-<board> artifact names stay unchanged.
+        core: ["latest", "3.3.13"]
         include:
           - board: esp32
             fqbn: esp32:esp32:esp32
@@ -111,10 +117,14 @@ jobs:
         if: steps.find-sketches.outputs.sketch-paths != ''
         uses: arduino/compile-sketches@v1
         with:
-          enable-deltas-report: true
+          enable-deltas-report: ${{ matrix.core == 'latest' }}
           fqbn: ${{ matrix.fqbn }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           sketch-paths: ${{ steps.find-sketches.outputs.sketch-paths }}
+          platforms: &compile-sketches-platforms |
+            - name: esp32:esp32
+              source-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+              version: ${{ matrix.core }}
           libraries: &compile-sketches-libraries |
             - name: NimBLE-Arduino
             - name: NuS-NimBLE-Serial
@@ -133,6 +143,7 @@ jobs:
           fqbn: ${{ matrix.fqbn }}
           sketches-report-path: sketches-reports-new
           sketch-paths: ${{ steps.find-sketches.outputs.new-sketch-paths }}
+          platforms: *compile-sketches-platforms
           libraries: *compile-sketches-libraries
 
       - name: Summarize memory usage
@@ -146,6 +157,7 @@ jobs:
             --summary-file "$GITHUB_STEP_SUMMARY"
 
       - name: Upload report size data
+        if: matrix.core == 'latest'
         uses: actions/upload-artifact@v7
         with:
           name: report-size-data-${{ matrix.board }}

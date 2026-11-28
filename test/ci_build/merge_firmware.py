@@ -23,6 +23,33 @@ app_offset = (
 )
 
 
+def esptool_command(env):
+    """Return the command prefix that runs esptool ($OBJCOPY).
+
+    Older espressif32 platforms ship esptool as a Python script (esptool.py),
+    which must be run through $PYTHONEXE. espressif32 >= 8.0.0 ships esptool
+    5.x as a native executable instead; feeding that to Python fails with
+    "SyntaxError: source code cannot contain null bytes". Only prefix the
+    interpreter when the tool is actually a Python script.
+    """
+    esptool = env.subst("$OBJCOPY")
+    is_python_script = esptool.endswith(".py")
+    if not is_python_script:
+        try:
+            with open(esptool, "rb") as f:
+                head = f.read(64)
+            # A text file with a python shebang is a script; anything else
+            # (ELF/Mach-O/PE binary) is executed directly.
+            is_python_script = head.startswith(b"#!") and b"python" in head
+        except OSError:
+            # Can't inspect it (e.g. resolved via PATH): keep the historical
+            # behaviour of running it through Python.
+            is_python_script = True
+    if is_python_script:
+        return ['"$PYTHONEXE"', '"%s"' % esptool]
+    return ['"%s"' % esptool]
+
+
 def merge_bin(source, target, env):
     firmware_path = env.subst("$BUILD_DIR/${PROGNAME}.bin")
     merged_path = env.subst("$BUILD_DIR/${PROGNAME}-factory.bin")
@@ -34,9 +61,7 @@ def merge_bin(source, target, env):
         segments += [offset, image]
     segments += [app_offset, firmware_path]
 
-    cmd = [
-        '"$PYTHONEXE"',
-        '"$OBJCOPY"',
+    cmd = esptool_command(env) + [
         "--chip",
         chip,
         "merge_bin",

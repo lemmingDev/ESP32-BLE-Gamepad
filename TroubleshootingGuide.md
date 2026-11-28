@@ -1,5 +1,15 @@
 # Based on common issues reported by users:
 
+## Compile Errors After Updating to arduino-esp32 4.x:
+Symptom: After updating the "esp32" board package to 4.0.0 or newer, sketches that built fine on 3.x stop compiling, with errors inside NimBLE-Arduino such as ``'struct ble_npl_event' has no member named 'event'`` (in ``ble_hs_periodic_sync.c``).
+
+Cause: arduino-esp32 4.x is built on ESP-IDF 6, which changed the Bluetooth configuration that NimBLE-Arduino relies on. NimBLE-Arduino releases before 2.6.0 do not build against it. ESP32-BLE-Gamepad's own code is unchanged.
+
+Solution:
+- Update NimBLE-Arduino to 2.6.0 or newer ("Tools" -> "Manage Libraries..." -> "NimBLE-Arduino" by h2zero). PlatformIO: ``h2zero/NimBLE-Arduino@^2.6.0``.
+- NimBLE-Arduino 2.6.0+ still works on arduino-esp32 3.x and 2.x, so you don't need to downgrade the board package.
+- If you set ``CONFIG_BT_NIMBLE_EXT_ADV`` yourself (extended advertising), NimBLE-Arduino 2.6.0 renamed it to ``MYNEWT_VAL_BLE_EXT_ADV``. This library doesn't use extended advertising.
+
 ## Configuration Changes Not Taking Effect:
 Symptom: Updated configurations (e.g., button count, button mappings, device name, HID settings) are not reflected when reconnecting to the host device.  
 
