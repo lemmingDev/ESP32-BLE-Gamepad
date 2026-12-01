@@ -215,6 +215,8 @@ getOutputReportLength	KEYWORD2
 setOutputReportLength	KEYWORD2
 getFeatureReportLength	KEYWORD2
 setFeatureReportLength	KEYWORD2
+getConnParamsRequest	KEYWORD2
+setConnParamsRequest	KEYWORD2
 
 #######################################
 # Constants
@@ -229,6 +231,12 @@ GamepadMode::Generic LITERAL1
 GamepadMode::SInput LITERAL1
 GamepadMode::XInputOneS LITERAL1
 GamepadMode::XInputSeriesX LITERAL1
+
+ConnParamsRequest KEYWORD1
+ConnParamsRequest::AfterEncryption LITERAL1
+ConnParamsRequest::OnConnect LITERAL1
+ConnParamsRequest::Never LITERAL1
+BLE_GAMEPAD_CONN_PARAMS_REQUEST LITERAL1
 
 POWER_STATE_UNKNOWN LITERAL1
 POWER_STATE_NOT_SUPPORTED LITERAL1
