@@ -798,6 +798,7 @@ void BleGamepad::begin(BleGamepadConfiguration *config)
 {
   BleGamepadConfiguration defaultConfig;
   configuration = config ? *config : defaultConfig;
+  connectionStatus->connParamsRequest = configuration.getConnParamsRequest();
 
   // begin() may be called again to re-apply a changed configuration. Reset the
   // sizes so they are recomputed from scratch: hidReportDescriptorSize indexes

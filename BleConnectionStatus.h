@@ -10,6 +10,7 @@
 #include <NimBLEServer.h>
 #include "NimBLECharacteristic.h"
 #include "NimBLEConnInfo.h"
+#include "BleGamepadConfiguration.h"
 #include <set>
 
 class BleConnectionStatus : public NimBLEServerCallbacks, public NimBLECharacteristicCallbacks
@@ -17,6 +18,8 @@ class BleConnectionStatus : public NimBLEServerCallbacks, public NimBLECharacter
 public:
     BleConnectionStatus(void);
     bool connected = false;
+    // Copied from BleGamepadConfiguration::getConnParamsRequest() by BleGamepad::begin().
+    ConnParamsRequest connParamsRequest = static_cast<ConnParamsRequest>(BLE_GAMEPAD_CONN_PARAMS_REQUEST);
     void onConnect(NimBLEServer *pServer, NimBLEConnInfo& connInfo) override;
     void onDisconnect(NimBLEServer *pServer, NimBLEConnInfo& connInfo, int reason) override;
     void onAuthenticationComplete(NimBLEConnInfo& connInfo) override;
@@ -30,6 +33,8 @@ public:
 
 private:
     std::set<uint16_t> authenticatedConnHandles;
+    std::set<uint16_t> connParamsRequestedHandles;
+    void requestConnParams(NimBLEServer *pServer, uint16_t connHandle);
 };
 
 #endif // CONFIG_BT_NIMBLE_ROLE_PERIPHERAL
