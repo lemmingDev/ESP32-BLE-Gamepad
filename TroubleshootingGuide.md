@@ -53,6 +53,27 @@ Solution:
 - Update your ESP32-BLE-Gamepad and NimBLE-Arduino libraries to the latest versions
 - Try setting different PID values, though this shouldn't be needed
 
+## Bonded Host Fails to Reconnect:
+Symptom: The gamepad pairs and works the first time, but after a disconnect (host or ESP32 rebooted, out of range, turned off and on) the bonded host connects and drops the link again within a few seconds, over and over, until the pairing is removed and redone. Seen with Raspberry Pi (Broadcom) controllers; any host whose Bluetooth controller supports the LL Connection Parameters Request procedure can hit it.
+
+Cause: Earlier releases asked the host for low-latency connection parameters the moment the link came up. On a reconnect, such a host starts link encryption with the stored keys straight away. The two link-layer procedures collide, encryption never completes, and the host gives up on the link (in ``btmon`` on Linux: an encryption timeout, then a disconnect). The ESP32 itself keeps running; nothing crashes.
+
+Fix: The library now asks for the connection parameters only after the link is encrypted. On the HIL rig this took the Raspberry Pi reconnect from failing every time to 9 of 9, with no change on the other hosts tested (Linux/BlueZ with a Realtek dongle, Bluepad32). Found with the HIL rig, see [HilTesting.md](HilTesting.md).
+
+If it now misbehaves for you:
+- Symptom after the change: a host keeps its own, slower connection interval (higher input latency), or a host that worked before no longer connects.
+- Switch back to the old timing in the sketch, before ``begin()``:
+  ```cpp
+  bleGamepadConfig.setConnParamsRequest(ConnParamsRequest::OnConnect);   // earlier releases' behaviour
+  // or
+  bleGamepadConfig.setConnParamsRequest(ConnParamsRequest::Never);       // leave the host's parameters alone
+  bleGamepad.begin(&bleGamepadConfig);
+  ```
+- Or for a whole build (PlatformIO), without touching sketches: ``build_flags = -DBLE_GAMEPAD_CONN_PARAMS_REQUEST=1`` (0 = after encryption, the default; 1 = on connect; 2 = never).
+- Please open an issue naming the host (OS, version, Bluetooth chip or dongle) and, if you can, a ``btmon`` capture or the ESP32 log with ``CORE_DEBUG_LEVEL=4``.
+
+A related, separate issue, still being investigated: once the ESP32's bond store is full (several hosts paired over time), a newly paired host may pair but get no input. Deleting the bonds on the ESP32 (``bleGamepad.deleteAllBonds()``, see ForcePairingMode.ino) clears it.
+
 ## Slow or Inconsistent Connections:
 Symptom: The ESP32 takes a long time to connect or fails to connect intermittently.  
 

@@ -1,6 +1,7 @@
 #include "BleConnectionStatus.h"
 #include "NimBLELog.h"
 #include "NimBLEAdvertising.h"
+#include "NimBLEDevice.h"
 
 static const char* LOG_TAG = "BleConnectionStatus";
 
@@ -11,7 +12,15 @@ BleConnectionStatus::BleConnectionStatus(void)
 void BleConnectionStatus::onConnect(NimBLEServer *pServer, NimBLEConnInfo& connInfo)
 {
     NIMBLE_LOGD(LOG_TAG, "onConnect - Connected Address: %s", std::string(connInfo.getAddress()).c_str());
-    pServer->updateConnParams(connInfo.getConnHandle(), 6, 7, 0, 600);
+    // By default the low-latency connection parameters are asked for after encryption
+    // (onAuthenticationComplete), not here. A bonded host whose controller supports the
+    // LL Connection Parameters Request procedure (Raspberry Pi / Broadcom, for one) starts
+    // encryption the moment it reconnects; a parameter request sent now collides with it,
+    // encryption times out and the host drops the link, on every reconnect.
+    if (this->connParamsRequest == ConnParamsRequest::OnConnect)
+    {
+        this->requestConnParams(pServer, connInfo.getConnHandle());
+    }
 
     // A bonded central that reconnects may never fire onAuthenticationComplete
     // (no new pairing ceremony: the link just re-encrypts with stored keys).
@@ -38,14 +47,39 @@ void BleConnectionStatus::onDisconnect(NimBLEServer* pServer, NimBLEConnInfo& co
 {
     NIMBLE_LOGD(LOG_TAG, "onDisconnectConnect - Disconnected Address: %s", std::string(connInfo.getAddress()).c_str());
     this->authenticatedConnHandles.erase(connInfo.getConnHandle());
+    this->connParamsRequestedHandles.erase(connInfo.getConnHandle());
     this->connected = !this->authenticatedConnHandles.empty();
 }
 
 void BleConnectionStatus::onAuthenticationComplete(NimBLEConnInfo& connInfo)
 {
     NIMBLE_LOGD(LOG_TAG, "onAuthenticationComplete - Authenticated Address: %s", std::string(connInfo.getAddress()).c_str());
+    // NimBLE calls this for every encryption change, failed ones included
+    // (BLE_GAP_EVENT_ENC_CHANGE with an error status). A link that did not end up
+    // encrypted is not a usable HID link: don't mark it connected.
+    if (!connInfo.isEncrypted())
+    {
+        NIMBLE_LOGD(LOG_TAG, "onAuthenticationComplete - link not encrypted, ignoring");
+        return;
+    }
     this->authenticatedConnHandles.insert(connInfo.getConnHandle());
     this->connected = true;
+
+    if (this->connParamsRequest == ConnParamsRequest::AfterEncryption)
+    {
+        this->requestConnParams(NimBLEDevice::getServer(), connInfo.getConnHandle());
+    }
+}
+
+void BleConnectionStatus::requestConnParams(NimBLEServer *pServer, uint16_t connHandle)
+{
+    // Once per connection: encryption can change again on a live link (key refresh).
+    if (pServer == nullptr || !this->connParamsRequestedHandles.insert(connHandle).second)
+    {
+        return;
+    }
+    NIMBLE_LOGD(LOG_TAG, "requestConnParams - asking for 7.5-8.75 ms interval, latency 0, 6 s timeout");
+    pServer->updateConnParams(connHandle, 6, 7, 0, 600);
 }
 
 void BleConnectionStatus::onSubscribe(NimBLECharacteristic *pCharacteristic, NimBLEConnInfo &connInfo, uint16_t subValue)

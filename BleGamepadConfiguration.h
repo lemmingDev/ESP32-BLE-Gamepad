@@ -221,6 +221,30 @@ enum class GamepadMode : uint8_t
     XInputSeriesX = 3   // Xbox Series X — VID 0x045E, PID 0x0B13 (Share button)
 };
 
+// When the gamepad asks the host for low-latency connection parameters
+// (7.5-8.75 ms interval, slave latency 0, 6 s supervision timeout).
+//   AfterEncryption (default): once the link is encrypted. A bonded host that
+//       re-encrypts the moment it reconnects (Raspberry Pi / Broadcom and other
+//       controllers that support the LL Connection Parameters Request procedure)
+//       is not interrupted mid-encryption.
+//   OnConnect: as soon as the link comes up, the behaviour of earlier releases.
+//       Try this if a host keeps a slow interval after this change.
+//   Never: leave the host's own connection parameters alone.
+// See TroubleshootingGuide.md "Bonded Host Fails to Reconnect".
+enum class ConnParamsRequest : uint8_t
+{
+    AfterEncryption = 0,
+    OnConnect = 1,
+    Never = 2
+};
+
+// Build-wide default for setConnParamsRequest(), for when changing every sketch
+// is not practical, e.g. PlatformIO: build_flags = -DBLE_GAMEPAD_CONN_PARAMS_REQUEST=1
+// (0 = AfterEncryption, 1 = OnConnect, 2 = Never).
+#ifndef BLE_GAMEPAD_CONN_PARAMS_REQUEST
+#define BLE_GAMEPAD_CONN_PARAMS_REQUEST 0
+#endif
+
 // SDL's hidapi driver only recognizes SInput (https://github.com/HandHeldLegend/SInput-HID)
 // devices advertising this exact VID/PID pair (hardcoded allowlist, not negotiated) -- see
 // GattVsHid.md. setEnableSInput(true) sets these automatically; call setVid()/setPid()
@@ -278,6 +302,7 @@ private:
     bool _enableTouchpad;
     uint8_t _touchpadCount;
     uint8_t _touchpadFingerCount;
+    ConnParamsRequest _connParamsRequest;
 
 public:
     BleGamepadConfiguration();
@@ -414,6 +439,9 @@ public:
     void setEnableTouchpad(bool value);
     void setTouchpadCount(uint8_t value);
     void setTouchpadFingerCount(uint8_t value);
+    ConnParamsRequest getConnParamsRequest() const;
+    // When to ask the host for low-latency connection parameters; see ConnParamsRequest above.
+    void setConnParamsRequest(ConnParamsRequest value);
 };
 
 #endif
