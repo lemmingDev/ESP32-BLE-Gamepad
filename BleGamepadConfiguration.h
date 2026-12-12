@@ -304,6 +304,7 @@ private:
     uint8_t _touchpadCount;
     uint8_t _touchpadFingerCount;
     ConnParamsRequest _connParamsRequest;
+    bool _sinputRequestSecurity;
 
 public:
     BleGamepadConfiguration();
@@ -445,6 +446,11 @@ public:
     ConnParamsRequest getConnParamsRequest() const;
     // When to ask the host for low-latency connection parameters; see ConnParamsRequest above.
     void setConnParamsRequest(ConnParamsRequest value);
+    bool getSInputRequestSecurity() const;
+    // SInput mode only: ask each host to pair (a security request) as it connects. SInput's
+    // Report characteristics don't require encryption (for Windows' generic HID driver), so
+    // without it nothing prompts a host to pair, and macOS stalls at "Connecting". Default true.
+    void setSInputRequestSecurity(bool value);
 };
 
 #endif

@@ -41,7 +41,8 @@ BleGamepadConfiguration::BleGamepadConfiguration() : _controllerType(CONTROLLER_
                                                      _enableTouchpad(false),
                                                      _touchpadCount(0),
                                                      _touchpadFingerCount(1),
-                                                     _connParamsRequest(static_cast<ConnParamsRequest>(BLE_GAMEPAD_CONN_PARAMS_REQUEST))
+                                                     _connParamsRequest(static_cast<ConnParamsRequest>(BLE_GAMEPAD_CONN_PARAMS_REQUEST)),
+                                                     _sinputRequestSecurity(true)
 {
 }
 
@@ -340,3 +341,5 @@ void BleGamepadConfiguration::setTouchpadCount(uint8_t value) { _touchpadCount =
 void BleGamepadConfiguration::setTouchpadFingerCount(uint8_t value) { _touchpadFingerCount = value; }
 ConnParamsRequest BleGamepadConfiguration::getConnParamsRequest() const { return _connParamsRequest; }
 void BleGamepadConfiguration::setConnParamsRequest(ConnParamsRequest value) { _connParamsRequest = value; }
+bool BleGamepadConfiguration::getSInputRequestSecurity() const { return _sinputRequestSecurity; }
+void BleGamepadConfiguration::setSInputRequestSecurity(bool value) { _sinputRequestSecurity = value; }

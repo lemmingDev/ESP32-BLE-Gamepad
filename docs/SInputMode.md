@@ -263,6 +263,7 @@ This automatically:
 | `setSInputFaceStyle()` | 1 (ABXY) | Face button layout hint |
 | `setButtonCount()` | 25 | Number of buttons (face, shoulders, stick clicks, triggers, paddles, capture, touchpad clicks, power, misc) |
 | `setHatSwitchCount()` | 1 | D-pad |
+| `setSInputRequestSecurity()` | true | Ask each host to pair as it connects (see [macOS](#pairing)) |
 
 ## API Reference
 
@@ -478,6 +479,11 @@ macOS recognizes SInput mode as a Bluetooth HID gamepad via HID-over-GATT (HOGP)
 2. Put the ESP32 into pairing mode (call `begin()` with `GamepadMode::SInput`)
 3. Click "Connect" next to the device name
 4. The device appears as a gamepad in any app that supports controllers
+
+SInput's Report characteristics don't require encryption, so that Windows' generic BLE HID driver can read them
+before bonding. macOS only pairs when the device asks it to or refuses a read, so in SInput mode the gamepad sends
+a security request as each host connects (`setSInputRequestSecurity()`, on by default). Without it, macOS stalls
+at "Connecting…" and the device never appears.
 
 ### HID API Access (hidapi)
 
