@@ -77,7 +77,7 @@ Android maps triggers differently -- see [Notes](#android-axis-mapping) below.
 |--------|---------|-------------|
 | `setHatSwitchCount()` | 1 | Number of hat switches (0-4) |
 
-Each hat switch uses 4 bits. Values: `HAT_CENTERED`, `HAT_UP`, `HAT_UP_RIGHT`, `HAT_RIGHT`, `HAT_DOWN_RIGHT`, `HAT_DOWN`, `HAT_DOWN_LEFT`, `HAT_LEFT`, `HAT_UP_LEFT`.
+Each hat switch is emitted as a standard 4-bit HID field with 4 bits of constant padding (1 byte per hat) for compatibility with Unity and standard OS HID parsers. Values: `HAT_CENTERED`, `HAT_UP`, `HAT_UP_RIGHT`, `HAT_RIGHT`, `HAT_DOWN_RIGHT`, `HAT_DOWN`, `HAT_DOWN_LEFT`, `HAT_LEFT`, `HAT_UP_LEFT`.
 
 ### Sliders
 

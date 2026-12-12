@@ -633,13 +633,6 @@ void BleGamepad::buildGenericDescriptor()
     tempHidReportDescriptor[hidReportDescriptorSize++] = USAGE_PAGE(1);
     tempHidReportDescriptor[hidReportDescriptorSize++] = 0x01;
 
-    // USAGE (Hat Switch)
-    for (int currentHatIndex = 0; currentHatIndex < configuration.getHatSwitchCount(); currentHatIndex++)
-    {
-      tempHidReportDescriptor[hidReportDescriptorSize++] = USAGE(1);
-      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x39;
-    }
-
     // Logical Min (1)
     tempHidReportDescriptor[hidReportDescriptorSize++] = 0x15;
     tempHidReportDescriptor[hidReportDescriptorSize++] = 0x01;
@@ -661,17 +654,31 @@ void BleGamepad::buildGenericDescriptor()
     tempHidReportDescriptor[hidReportDescriptorSize++] = 0x65;
     tempHidReportDescriptor[hidReportDescriptorSize++] = 0x12;
 
-    // Report Size (8)
+    // Report Size (4)
     tempHidReportDescriptor[hidReportDescriptorSize++] = 0x75;
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x08;
+    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x04;
 
-    // Report Count (4)
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x95;
-    tempHidReportDescriptor[hidReportDescriptorSize++] = configuration.getHatSwitchCount();
+    // Emit each hat switch as standard 4-bit data + 4-bit constant padding
+    // (1 byte total per hat) to prevent Unity Input System crashes on 8-bit hats.
+    for (uint8_t i = 0; i < configuration.getHatSwitchCount(); i++)
+    {
+      // USAGE (Hat Switch)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = USAGE(1);
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x39;
 
-    // Input (Data, Variable, Absolute)
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x81;
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x42;
+      // Report Count (1) - 4-bit Hat Switch data
+      tempHidReportDescriptor[hidReportDescriptorSize++] = REPORT_COUNT(1);
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x01;
+
+      // Input (Data, Variable, Absolute, Null State)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = HIDINPUT(1);
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x42;
+
+      // 4-bit constant padding (reuses Global REPORT_SIZE=4 and REPORT_COUNT=1;
+      // Main item above clears Local USAGE) so each hat stays byte-aligned
+      tempHidReportDescriptor[hidReportDescriptorSize++] = HIDINPUT(1);
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x03;
+    }
 
     // END_COLLECTION (Physical)
     tempHidReportDescriptor[hidReportDescriptorSize++] = 0xc0;
