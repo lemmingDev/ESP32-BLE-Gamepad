@@ -625,10 +625,6 @@ void BleGamepad::buildGenericDescriptor()
 
   if (configuration.getHatSwitchCount() > 0)
   {
-    // COLLECTION (Physical)
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0xA1;
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x00;
-
     // USAGE_PAGE (Generic Desktop)
     tempHidReportDescriptor[hidReportDescriptorSize++] = USAGE_PAGE(1);
     tempHidReportDescriptor[hidReportDescriptorSize++] = 0x01;
@@ -659,9 +655,13 @@ void BleGamepad::buildGenericDescriptor()
     tempHidReportDescriptor[hidReportDescriptorSize++] = 0x04;
 
     // Emit each hat switch as standard 4-bit data + 4-bit constant padding
-    // (1 byte total per hat) to prevent Unity Input System crashes on 8-bit hats.
+    // inside its own Physical Collection (1 byte total per hat).
     for (uint8_t i = 0; i < configuration.getHatSwitchCount(); i++)
     {
+      // COLLECTION (Physical) - unique LinkCollection per hat for Windows/Unity
+      tempHidReportDescriptor[hidReportDescriptorSize++] = COLLECTION(1);
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x00;
+
       // USAGE (Hat Switch)
       tempHidReportDescriptor[hidReportDescriptorSize++] = USAGE(1);
       tempHidReportDescriptor[hidReportDescriptorSize++] = 0x39;
@@ -674,14 +674,13 @@ void BleGamepad::buildGenericDescriptor()
       tempHidReportDescriptor[hidReportDescriptorSize++] = HIDINPUT(1);
       tempHidReportDescriptor[hidReportDescriptorSize++] = 0x42;
 
-      // 4-bit constant padding (reuses Global REPORT_SIZE=4 and REPORT_COUNT=1;
-      // Main item above clears Local USAGE) so each hat stays byte-aligned
+      // 4-bit constant padding so each hat stays byte-aligned (1 byte total)
       tempHidReportDescriptor[hidReportDescriptorSize++] = HIDINPUT(1);
       tempHidReportDescriptor[hidReportDescriptorSize++] = 0x03;
-    }
 
-    // END_COLLECTION (Physical)
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0xc0;
+      // END_COLLECTION (Physical)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = END_COLLECTION(0);
+    }
   }
 
   if (configuration.getEnableOutputReport())
