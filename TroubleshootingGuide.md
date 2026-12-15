@@ -1,5 +1,7 @@
 # Based on common issues reported by users:
 
+Controller behaves differently after a library update? Check [Compatibility Options](docs/Compatibility.md): it lists every setting that brings back an earlier release's behaviour.
+
 ## Compile Errors After Updating to arduino-esp32 4.x:
 Symptom: After updating the "esp32" board package to 4.0.0 or newer, sketches that built fine on 3.x stop compiling, with errors inside NimBLE-Arduino such as ``'struct ble_npl_event' has no member named 'event'`` (in ``ble_hs_periodic_sync.c``).
 
