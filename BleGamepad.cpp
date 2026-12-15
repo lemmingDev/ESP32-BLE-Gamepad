@@ -625,61 +625,117 @@ void BleGamepad::buildGenericDescriptor()
 
   if (configuration.getHatSwitchCount() > 0)
   {
-    // USAGE_PAGE (Generic Desktop)
-    tempHidReportDescriptor[hidReportDescriptorSize++] = USAGE_PAGE(1);
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x01;
-
-    // Logical Min (1)
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x15;
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x01;
-
-    // Logical Max (8)
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x25;
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x08;
-
-    // Physical Min (0)
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x35;
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x00;
-
-    // Physical Max (315)
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x46;
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x3B;
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x01;
-
-    // Unit (SI Rot : Ang Pos)
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x65;
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x12;
-
-    // Report Size (4)
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x75;
-    tempHidReportDescriptor[hidReportDescriptorSize++] = 0x04;
-
-    // Emit each hat switch as standard 4-bit data + 4-bit constant padding
-    // inside its own Physical Collection (1 byte total per hat).
-    for (uint8_t i = 0; i < configuration.getHatSwitchCount(); i++)
+    if (configuration.getSeparateHatDescriptors())
     {
-      // COLLECTION (Physical) - unique LinkCollection per hat for Windows/Unity
-      tempHidReportDescriptor[hidReportDescriptorSize++] = COLLECTION(1);
-      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x00;
-
-      // USAGE (Hat Switch)
-      tempHidReportDescriptor[hidReportDescriptorSize++] = USAGE(1);
-      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x39;
-
-      // Report Count (1) - 4-bit Hat Switch data
-      tempHidReportDescriptor[hidReportDescriptorSize++] = REPORT_COUNT(1);
+      // USAGE_PAGE (Generic Desktop)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = USAGE_PAGE(1);
       tempHidReportDescriptor[hidReportDescriptorSize++] = 0x01;
 
+      // Logical Min (1)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x15;
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x01;
+
+      // Logical Max (8)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x25;
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x08;
+
+      // Physical Min (0)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x35;
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x00;
+
+      // Physical Max (315)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x46;
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x3B;
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x01;
+
+      // Unit (SI Rot : Ang Pos)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x65;
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x12;
+
+      // Report Size (4)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x75;
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x04;
+
+      // Emit each hat switch as standard 4-bit data + 4-bit constant padding
+      // inside its own Physical Collection (1 byte total per hat).
+      for (uint8_t i = 0; i < configuration.getHatSwitchCount(); i++)
+      {
+        // COLLECTION (Physical) - unique LinkCollection per hat for Windows/Unity
+        tempHidReportDescriptor[hidReportDescriptorSize++] = COLLECTION(1);
+        tempHidReportDescriptor[hidReportDescriptorSize++] = 0x00;
+
+        // USAGE (Hat Switch)
+        tempHidReportDescriptor[hidReportDescriptorSize++] = USAGE(1);
+        tempHidReportDescriptor[hidReportDescriptorSize++] = 0x39;
+
+        // Report Count (1) - 4-bit Hat Switch data
+        tempHidReportDescriptor[hidReportDescriptorSize++] = REPORT_COUNT(1);
+        tempHidReportDescriptor[hidReportDescriptorSize++] = 0x01;
+
+        // Input (Data, Variable, Absolute, Null State)
+        tempHidReportDescriptor[hidReportDescriptorSize++] = HIDINPUT(1);
+        tempHidReportDescriptor[hidReportDescriptorSize++] = 0x42;
+
+        // 4-bit constant padding so each hat stays byte-aligned (1 byte total)
+        tempHidReportDescriptor[hidReportDescriptorSize++] = HIDINPUT(1);
+        tempHidReportDescriptor[hidReportDescriptorSize++] = 0x03;
+
+        // END_COLLECTION (Physical)
+        tempHidReportDescriptor[hidReportDescriptorSize++] = END_COLLECTION(0);
+      }
+    }
+    else
+    {
+      // COLLECTION (Physical)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0xA1;
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x00;
+
+      // USAGE_PAGE (Generic Desktop)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = USAGE_PAGE(1);
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x01;
+
+      // USAGE (Hat Switch)
+      for (int currentHatIndex = 0; currentHatIndex < configuration.getHatSwitchCount(); currentHatIndex++)
+      {
+        tempHidReportDescriptor[hidReportDescriptorSize++] = USAGE(1);
+        tempHidReportDescriptor[hidReportDescriptorSize++] = 0x39;
+      }
+
+      // Logical Min (1)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x15;
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x01;
+
+      // Logical Max (8)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x25;
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x08;
+
+      // Physical Min (0)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x35;
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x00;
+
+      // Physical Max (315)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x46;
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x3B;
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x01;
+
+      // Unit (SI Rot : Ang Pos)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x65;
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x12;
+
+      // Report Size (8)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x75;
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x08;
+
+      // Report Count (# of hat switches)
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x95;
+      tempHidReportDescriptor[hidReportDescriptorSize++] = configuration.getHatSwitchCount();
+
       // Input (Data, Variable, Absolute, Null State)
-      tempHidReportDescriptor[hidReportDescriptorSize++] = HIDINPUT(1);
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x81;
       tempHidReportDescriptor[hidReportDescriptorSize++] = 0x42;
 
-      // 4-bit constant padding so each hat stays byte-aligned (1 byte total)
-      tempHidReportDescriptor[hidReportDescriptorSize++] = HIDINPUT(1);
-      tempHidReportDescriptor[hidReportDescriptorSize++] = 0x03;
-
       // END_COLLECTION (Physical)
-      tempHidReportDescriptor[hidReportDescriptorSize++] = END_COLLECTION(0);
+      tempHidReportDescriptor[hidReportDescriptorSize++] = 0xc0;
     }
   }
 

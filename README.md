@@ -330,6 +330,8 @@ Gamepads designed for Android use a different button mapping. This affects analo
 
 Right thumbstick on Windows is usually z, rz, whereas on Android, this may be z, rx, so you may want to set them separately with setZ and setRX, instead of using setRightThumb(z, rz), or use setRightThumbAndroid(z, rx)
 
+For Unity compatibility (Input System versions prior to `1.20.0`), call `config.setSeparateHatDescriptors(true)` before `begin()` to prevent crashes and hat switch mirroring. See [GenericMode.md](docs/GenericMode.md#hat-switches) and [TroubleshootingGuide.md](TroubleshootingGuide.md#unity-input-system-crashes-or-mirrored-hat-switches) for details.
+
 For the most consistent behavior across Windows, macOS, and Linux, use **XInput mode** (emulates an Xbox controller — universally recognized by games and OSes) or **SInput mode** (native SDL3 support with full button/axis/rumble/RGB mapping). Generic mode relies on each OS's HID stack to interpret the descriptor, so axis ordering, trigger behavior, and button naming can vary between platforms and drivers. See [XInputMode.md](docs/XInputMode.md) and [SInputMode.md](docs/SInputMode.md) for setup details.
 
 You might also be interested in:

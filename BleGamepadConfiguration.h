@@ -243,6 +243,7 @@ private:
     uint8_t _hidReportId;
     uint16_t _buttonCount;
     uint8_t _hatSwitchCount;
+    bool _separateHatDescriptors;
     bool _whichSpecialButtons[POSSIBLESPECIALBUTTONS];
     bool _whichAxes[POSSIBLEAXES];
     bool _whichSimulationControls[POSSIBLESIMULATIONCONTROLS];
@@ -290,6 +291,7 @@ public:
     uint8_t getDesktopSpecialButtonCount() const;
     uint8_t getConsumerSpecialButtonCount() const;
     uint8_t getHatSwitchCount() const;
+    bool getSeparateHatDescriptors() const;
     uint8_t getAxisCount() const;
     uint8_t getSimulationCount() const;
     bool getIncludeStart() const;
@@ -351,6 +353,7 @@ public:
     void setHidReportId(uint8_t value);
     void setButtonCount(uint16_t value);
     void setHatSwitchCount(uint8_t value);
+    void setSeparateHatDescriptors(bool value);
     void setIncludeStart(bool value);
     void setIncludeSelect(bool value);
     void setIncludeMenu(bool value);
