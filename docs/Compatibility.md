@@ -16,9 +16,9 @@ If your controller behaves differently after an update, look it up here first.
 
 | Option | What it changes | Arrived | Default now | Default changes | Removed | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`setConnParamsRequest()`](#setconnparamsrequest) | When the gamepad asks for low-latency connection parameters | next release (#363) | `AfterEncryption` (new) | arrived as the default ([why](#why-it-arrived-as-the-default)) | not before 0.10.0 | in review |
-| [`setSInputRequestSecurity()`](#setsinputrequestsecurity) | SInput mode: whether the gamepad asks each host to pair as it connects | next release (#365) | `true` (new) | arrived as the default ([why](#why-it-arrives-as-the-default)) | not before 0.10.0 | in review |
-| [`setSeparateHatDescriptors()`](#setseparatehatdescriptors) | Hat switch layout in the Generic HID descriptor | planned (#364) | `false` (old) | not before 0.10.0, and only [with evidence](#how-an-option-moves-through-its-life) | — | proposed |
+| [`setConnParamsRequest()`](#setconnparamsrequest) | When the gamepad asks for low-latency connection parameters | next release (#363) | `AfterEncryption` (new) | arrived as the default ([why](#why-it-arrived-as-the-default)) | 5 minors after it became the default | in review |
+| [`setSInputRequestSecurity()`](#setsinputrequestsecurity) | SInput mode: whether the gamepad asks each host to pair as it connects | next release (#365) | `true` (new) | arrived as the default ([why](#why-it-arrives-as-the-default)) | 5 minors after it became the default | in review |
+| [`setSeparateHatDescriptors()`](#setseparatehatdescriptors) | Hat switch layout in the Generic HID descriptor | planned (#364) | `false` (old) | a later minor, [on request with evidence](#how-an-option-moves-through-its-life) | — | proposed |
 
 "Next release" means the first release after 0.8.0. Each version number is filled
 in when that release ships.
@@ -29,13 +29,28 @@ in when that release ships.
 | --- | --- | --- |
 | **Arrives (opt-in)** | patch or minor | The option is added with the **old** behaviour as its default. With that default, the output is byte-for-byte the same as in the previous release. |
 | **Default changes** | minor while the library is 0.x (major from 1.0) | The default becomes the new behaviour. That needs at least one release as opt-in first, plus evidence from the HIL rig and hand-tested hosts that nothing works worse. If any host does work worse, the option stays opt-in for good. |
-| **Kept** | at least one more minor (0.x) or major (1.x+) | The old behaviour can still be selected with one line. |
-| **Removed** | announced one release ahead | Only when keeping the old path has a real cost. The CHANGELOG and this page say so in the release before. |
+| **Kept** | 5 minor releases after the default changed | The old behaviour can still be selected with one line. |
+| **Removed** | in the 5th minor after the default changed, or later; announced one release ahead | The old code path, its setter value and its macro value are deleted, so the code doesn't fill up with gates. The CHANGELOG and this page say so in the release before. |
 
 **Exception:** a fix can arrive as the default if the old behaviour is broken on
 the hosts it affects. Broken means they can't connect, the descriptor is
 malformed, or there's a buffer overrun. The old behaviour stays selectable, and
 this page records the reason.
+
+**Why old paths are removed.** Every option adds a branch to the code. Once the
+new behaviour has been the default for 5 minor releases, anyone still relying on
+the old one has had a long time to report it. Removing the old path then keeps
+the code readable. An option that never became the default is not removed on
+this timer: it stays opt-in until someone asks for it to change, or its code is
+dropped because nobody uses it, announced a release ahead.
+
+**Who asks for the default to change.** Once an option has shipped as opt-in in
+at least one minor release, its author, or anyone else, can ask for the new
+behaviour to become the default. To ask, open an issue or PR that links the
+evidence: rig results and the hosts tested by hand. The maintainer decides, and
+the change lands in the next minor release. Nothing flips on a timer. If nobody
+asks, or the evidence is thin, the option stays opt-in. Users who want the new
+behaviour already have it with one line, and nobody else is surprised.
 
 Every option has:
 
@@ -44,7 +59,8 @@ Every option has:
   editing every sketch isn't practical (PlatformIO `build_flags`, CI)
 - a section on this page, plus an entry in the
   [Troubleshooting Guide](../TroubleshootingGuide.md) when a host can misbehave
-- a HIL profile with the non-default value, so both paths are tested on every run
+- test results for the non-default value, posted on the PR. The HIL CI runs the
+  defaults only, so the other value is tested by a one-off run on the rig.
 
 ## setConnParamsRequest()
 
@@ -80,7 +96,7 @@ host that worked before won't connect, select `OnConnect` and open an issue. See
 | Release | Event |
 | --- | --- |
 | next release | Arrives, default `AfterEncryption` |
-| not before 0.10.0 | `OnConnect` and `Never` stay available until at least then |
+| 5 minors after it arrived | `OnConnect` may be removed. `Never` isn't the old behaviour, so it stays. |
 
 ## setSInputRequestSecurity()
 
@@ -118,7 +134,7 @@ before, or stops connecting in SInput mode, set
 | Release | Event |
 | --- | --- |
 | next release | Arrives, default `true` |
-| not before 0.10.0 | `false` stays available until at least then |
+| 5 minors after it arrived | `false` may be removed |
 
 ## setSeparateHatDescriptors()
 
@@ -143,15 +159,17 @@ host that cached the old descriptor (Windows, BlueZ, Android) may need the
 controller removed and paired again, even if it handles the new layout. The
 current layout works on Linux, SDL and Bluepad32.
 
-**When the default can change.** It needs a HIL profile with the option on, with
-its own golden descriptor, passing on every host. It also needs hand-test
-results from Windows `joy.cpl`, Unity (before 1.20.0 and 1.20.0+) and macOS. If
-any host works worse, the option stays opt-in.
+**When the default can change.** After it has shipped opt-in for at least one
+minor release, someone has to ask (see
+[Who asks](#how-an-option-moves-through-its-life)). The request needs rig results
+with the option on, on every host the rig covers, plus hand-test results from
+Windows `joy.cpl`, Unity (before 1.20.0 and 1.20.0+) and macOS. If any host
+works worse, the option stays opt-in.
 
 | Release | Event |
 | --- | --- |
 | planned | Arrives, default `false` |
-| not before 0.10.0 | Default may become `true`, with a re-pair note in the CHANGELOG |
+| a later minor, on request | Default may become `true`, with a re-pair note in the CHANGELOG |
 
 ## Earlier changes without an option
 
@@ -170,9 +188,14 @@ updated" report can be traced to its cause.
    behaviour, unless the exception applies. If it does, say why in the PR.
 2. Check that the HIL golden descriptors for the default profiles don't change.
    If one does, the default behaviour has changed.
-3. Add a HIL profile with the new value, and its own golden descriptor.
+3. Test the non-default value on the rig with a one-off run, and post the
+   results on the PR. Don't add a CI profile for it: CI runs the defaults.
 4. Add a row to the table and a section on this page, a Troubleshooting Guide
    entry if a host can misbehave, and a CHANGELOG entry.
-5. When the default changes, update **Default now** and **Default changes**. Add a
-   CHANGELOG entry that says how to get the old behaviour back and whether hosts
-   need to pair again.
+5. When someone asks for the default to change and the maintainer agrees,
+   update **Default now** and **Default changes**, and fill in **Removed** as 5
+   minors after that release. Add a CHANGELOG entry that says how to get the old
+   behaviour back and whether hosts need to pair again.
+6. One release before **Removed**, announce the removal in the CHANGELOG. In
+   the **Removed** release, delete the old code path, its setter value and its macro value,
+   and move the row to a "Removed options" list on this page.
