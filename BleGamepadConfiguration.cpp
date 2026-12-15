@@ -42,7 +42,7 @@ BleGamepadConfiguration::BleGamepadConfiguration() : _controllerType(CONTROLLER_
                                                      _touchpadCount(0),
                                                      _touchpadFingerCount(1),
                                                      _connParamsRequest(static_cast<ConnParamsRequest>(BLE_GAMEPAD_CONN_PARAMS_REQUEST)),
-                                                     _sinputRequestSecurity(true)
+                                                     _sinputRequestSecurity(BLE_GAMEPAD_SINPUT_REQUEST_SECURITY != 0)
 {
 }
 

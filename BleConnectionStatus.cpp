@@ -2,7 +2,6 @@
 #include "NimBLELog.h"
 #include "NimBLEAdvertising.h"
 #include "NimBLEDevice.h"
-#include "NimBLEDevice.h"
 
 static const char *LOG_TAG = "BleConnectionStatus";
 

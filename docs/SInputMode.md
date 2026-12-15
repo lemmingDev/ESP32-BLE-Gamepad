@@ -485,6 +485,9 @@ before bonding. macOS only pairs when the device asks it to or refuses a read, s
 a security request as each host connects (`setSInputRequestSecurity()`, on by default). Without it, macOS stalls
 at "Connecting…" and the device never appears.
 
+To turn it off, call `setSInputRequestSecurity(false)` before `begin()`, or for a whole build (PlatformIO) without
+touching sketches: `build_flags = -DBLE_GAMEPAD_SINPUT_REQUEST_SECURITY=0`.
+
 ### HID API Access (hidapi)
 
 On macOS, the `hidapi` library uses `IOHIDManager` as its backend. Feature Reports are accessible:
