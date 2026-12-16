@@ -2585,8 +2585,11 @@ void BleGamepad::setSInputHeartbeatMs(uint32_t ms)
 
 // Runs at the end of taskServer, which used to park itself forever. In SInput mode it
 // resends the input report once it has been idle for getSInputHeartbeatMs(), so the
-// host keeps getting battery and power state while nothing moves. It wakes at least
-// once a second, so a changed period applies promptly. The resend runs on this task,
+// host keeps getting battery and power state while nothing moves, and, with
+// getSInputReportOnOpen(), sends it twice after a host's FEATURES request (SDL setting the
+// gamepad up), so the host knows the battery as soon as it opens the gamepad. It wakes at
+// least once a second, so a changed period applies promptly, and at once on a FEATURES
+// request. The resend runs on this task,
 // alongside the sketch's own reports: each builds its report in a local buffer and
 // NimBLE serializes the notifications.
 void BleGamepad::sInputHeartbeatLoop()
@@ -2596,10 +2599,45 @@ void BleGamepad::sInputHeartbeatLoop()
         vTaskDelay(portMAX_DELAY);
         return;
     }
+    // Report on open: after a host's FEATURES request, send the report at these delays.
+    static const uint32_t openDelaysMs[] = {300, 1500};
+    const size_t openSends = sizeof(openDelaysMs) / sizeof(openDelaysMs[0]);
+    size_t openNext = openSends; // == openSends: none pending
+    uint32_t openAt = 0;
+    if (sInputReceiver)
+    {
+        sInputReceiver->notifyTask = xTaskGetCurrentTaskHandle();
+    }
     for (;;)
     {
-        uint32_t period = configuration.getSInputHeartbeatMs();
         uint32_t wait = 1000;
+        if (sInputReceiver && sInputReceiver->hostOpenFlag)
+        {
+            sInputReceiver->hostOpenFlag = false;
+            if (configuration.getSInputReportOnOpen())
+            {
+                openAt = millis();
+                openNext = 0;
+            }
+        }
+        if (openNext < openSends)
+        {
+            uint32_t since = millis() - openAt;
+            if (since >= openDelaysMs[openNext])
+            {
+                sendReport(); // a no-op while disconnected
+                openNext++;
+            }
+            if (openNext < openSends)
+            {
+                uint32_t left = openDelaysMs[openNext] - (millis() - openAt);
+                if (left < wait)
+                {
+                    wait = left;
+                }
+            }
+        }
+        uint32_t period = configuration.getSInputHeartbeatMs();
         if (period > 0)
         {
             uint32_t idle = millis() - _lastSInputReportMs;
@@ -2615,7 +2653,7 @@ void BleGamepad::sInputHeartbeatLoop()
             }
         }
         TickType_t ticks = pdMS_TO_TICKS(wait);
-        vTaskDelay(ticks ? ticks : 1);
+        ulTaskNotifyTake(pdTRUE, ticks ? ticks : 1); // a FEATURES request wakes it early
     }
 }
 

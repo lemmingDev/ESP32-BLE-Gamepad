@@ -278,6 +278,11 @@ enum class ConnParamsRequest : uint8_t
 // Lets sketches that build against several library versions test for the heartbeat API.
 #define BLE_GAMEPAD_HAS_SINPUT_HEARTBEAT 1
 
+// Build-wide default for setSInputReportOnOpen(), e.g. -DBLE_GAMEPAD_SINPUT_REPORT_ON_OPEN=0.
+#ifndef BLE_GAMEPAD_SINPUT_REPORT_ON_OPEN
+#define BLE_GAMEPAD_SINPUT_REPORT_ON_OPEN 1
+#endif
+
 // XInput VID/PID — Microsoft Xbox controllers.
 // XInputOneS (default) uses One S PID for maximum Linux compatibility (kernel < 6.5).
 // XInputSeriesX uses Series X PID for Share button support (requires Linux 6.5+).
@@ -332,6 +337,7 @@ private:
     uint8_t _touchpadFingerCount;
     ConnParamsRequest _connParamsRequest;
     bool _sinputRequestSecurity;
+    bool _sinputReportOnOpen;
 
 public:
     BleGamepadConfiguration();
@@ -485,6 +491,13 @@ public:
     // without it nothing prompts a host to pair, and macOS stalls at "Connecting". Default true
     // (build-wide: BLE_GAMEPAD_SINPUT_REQUEST_SECURITY).
     void setSInputRequestSecurity(bool value);
+    bool getSInputReportOnOpen() const;
+    // SInput mode only: when a host starts using the gamepad (SDL's FEATURES request, sent as
+    // it sets the device up), send the current input report about 300 ms and 1.5 s later, so
+    // the host learns the battery and power state without waiting for input or the
+    // heartbeat. SDL drops what it read before it opens the gamepad, hence the delays.
+    // Default true (build-wide: BLE_GAMEPAD_SINPUT_REPORT_ON_OPEN).
+    void setSInputReportOnOpen(bool value);
 };
 
 #endif

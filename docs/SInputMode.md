@@ -447,6 +447,12 @@ button or axis moves. Change the period with `config.setSInputHeartbeatMs(ms)` b
 `bleGamepad.setSInputHeartbeatMs(ms)` after it, or build-wide with
 `-D BLE_GAMEPAD_SINPUT_HEARTBEAT_MS=<ms>`. 0 turns it off.
 
+SDL only learns the battery from an input report it reads after it opens the gamepad. So when a
+host sets the gamepad up (SDL's FEATURES request), the library sends the current input report
+about 300 ms and 1.5 s later, and SDL shows the battery straight away instead of `unknown` until
+the next input or heartbeat. Turn it off with `config.setSInputReportOnOpen(false)` or
+`-D BLE_GAMEPAD_SINPUT_REPORT_ON_OPEN=0`.
+
 ## SDL3 Integration
 
 ### Requirements
