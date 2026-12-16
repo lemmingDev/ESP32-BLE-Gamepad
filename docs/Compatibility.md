@@ -21,10 +21,10 @@ names the host, so the new behaviour can be fixed.
 
 | Option | What it changes | Arrived | Default | Turn off with | Removed | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`setConnParamsRequest()`](#setconnparamsrequest) | When the gamepad asks for low-latency connection parameters | 0.9.1, planned (#363) | `AfterEncryption` (new) | `OnConnect` | not before 0.14.0 | in review |
-| [`setSInputRequestSecurity()`](#setsinputrequestsecurity) | SInput mode: whether the gamepad asks each host to pair as it connects | 0.9.1, planned (#367) | `true` (new) | `false` | not before 0.14.0 | in review |
-| [`setSInputHeartbeatMs()`](#setsinputheartbeatms) | SInput mode: resend the current report while idle | 0.9.1, planned (#368) | `60000` ms (new) | `0` | — | in review |
-| [`setSeparateHatDescriptors()`](#setseparatehatdescriptors) | Hat switch layout in the Generic HID descriptor | 0.9.1, planned (#364) | `true` (new) | `false` | not before 0.14.0 | in review |
+| [`setConnParamsRequest()`](#setconnparamsrequest) | When the gamepad asks for low-latency connection parameters | 0.9.1, planned (#363) | `AfterEncryption` (new) | `OnConnect` | not before 0.14.0 | merged |
+| [`setSInputRequestSecurity()`](#setsinputrequestsecurity) | SInput mode: whether the gamepad asks each host to pair as it connects | 0.9.1, planned (#367) | `true` (new) | `false` | not before 0.14.0 | merged |
+| [`setSInputHeartbeatMs()`](#setsinputheartbeatms) | SInput mode: resend the current report while idle | 0.9.1, planned (#368) | `60000` ms (new) | `0` | — | merged |
+| [`setSeparateHatDescriptors()`](#setseparatehatdescriptors) | Hat switch layout in the Generic HID descriptor | 0.9.1, planned (#364) | `true` (new) | `false` | not before 0.14.0 | merged |
 
 0.9.0 contains none of these options. They are planned for 0.9.1, all on by
 default. A version marked "planned" is confirmed when that release ships.

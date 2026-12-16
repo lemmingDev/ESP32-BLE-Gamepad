@@ -76,11 +76,11 @@ Android maps triggers differently -- see [Notes](#android-axis-mapping) below.
 | Option | Default | Description |
 |--------|---------|-------------|
 | `setHatSwitchCount()` | 1 | Number of hat switches (0-4) |
-| `setSeparateHatDescriptors()` | false | Emit each hat switch in its own Physical Collection (for Unity compatibility) |
+| `setSeparateHatDescriptors()` | true | Emit each hat switch in its own Physical Collection (for Unity compatibility); `false` restores the 0.9.0 layout |
 
 Each hat switch uses 4 bits. Values: `HAT_CENTERED`, `HAT_UP`, `HAT_UP_RIGHT`, `HAT_RIGHT`, `HAT_DOWN_RIGHT`, `HAT_DOWN`, `HAT_DOWN_LEFT`, `HAT_LEFT`, `HAT_UP_LEFT`.
 
-For compatibility with Unity (Input System versions prior to `1.20.0`), call `config.setSeparateHatDescriptors(true)` before `begin()`. This emits each hat switch as a standard 4-bit HID field with 4 bits of constant padding inside its own Physical Collection (1 byte per hat) to prevent crashes and hat switch mirroring.
+By default, each hat switch is a standard 4-bit HID field with 4 bits of constant padding inside its own Physical Collection (1 byte per hat). This prevents crashes and hat switch mirroring in Unity (Input System versions prior to `1.20.0`). `config.setSeparateHatDescriptors(false)` before `begin()`, or `-DBLE_GAMEPAD_SEPARATE_HAT_DESCRIPTORS=0` build-wide, restores the 0.9.0 layout, where all hats are 8-bit fields in one shared Physical Collection. Either way the report has one byte per hat, and `setHat1()`…`setHat4()` work the same. See [Compatibility Options](Compatibility.md#setseparatehatdescriptors).
 
 ### Sliders
 

@@ -252,6 +252,15 @@ enum class ConnParamsRequest : uint8_t
 #define BLE_GAMEPAD_SINPUT_REQUEST_SECURITY 1
 #endif
 
+// Build-wide default for setSeparateHatDescriptors(), for builds where editing every sketch
+// is not practical, e.g. PlatformIO: build_flags = -DBLE_GAMEPAD_SEPARATE_HAT_DESCRIPTORS=0
+// 1 = each hat switch is a 4-bit field plus 4 bits of padding in its own Physical collection
+// (the default: fixes Unity's Input System before 1.20.0, and Windows resolving every hat to
+// the first). 0 = the 0.9.0 layout: 8-bit hat fields sharing one Physical collection.
+#ifndef BLE_GAMEPAD_SEPARATE_HAT_DESCRIPTORS
+#define BLE_GAMEPAD_SEPARATE_HAT_DESCRIPTORS 1
+#endif
+
 // SDL's hidapi driver only recognizes SInput (https://github.com/HandHeldLegend/SInput-HID)
 // devices advertising this exact VID/PID pair (hardcoded allowlist, not negotiated) -- see
 // GattVsHid.md. setEnableSInput(true) sets these automatically; call setVid()/setPid()

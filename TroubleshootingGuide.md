@@ -34,11 +34,20 @@ Solution:
 Symptom: Unity crashes when connecting a Generic mode gamepad, or multiple hat switches mirror each other's inputs (Unity Input System versions prior to `1.20.0`).
 
 Solution:
-- Enable separate hat descriptors before calling `bleGamepad.begin(&bleGamepadConfig);`:
-  ```cpp
-  bleGamepadConfig.setSeparateHatDescriptors(true);
-  ```
+- Update to 0.9.1 or newer, where each hat switch has its own descriptor by default. Check that the sketch doesn't call `setSeparateHatDescriptors(false)` or build with `-DBLE_GAMEPAD_SEPARATE_HAT_DESCRIPTORS=0`.
 - Because this changes the HID report descriptor, forget/unpair the device on the host OS and re-pair after flashing.
+
+## Hat Switches Wrong After Updating to 0.9.1:
+Symptom: After updating from 0.9.0 or earlier, a Generic mode gamepad's hat switches are missing, stuck, or read as the wrong directions.
+
+Cause: 0.9.1 changes the hat switch layout in the HID report descriptor (see [Compatibility Options](docs/Compatibility.md#setseparatehatdescriptors)). Hosts cache the descriptor from the first pairing.
+
+Solution:
+- Forget/unpair the device on the host OS and pair it again.
+- If the hats are still wrong after pairing again, restore the 0.9.0 layout before calling `bleGamepad.begin(&bleGamepadConfig);`, and [open an issue](https://github.com/lemmingDev/ESP32-BLE-Gamepad/issues) that names the host and the app:
+  ```cpp
+  bleGamepadConfig.setSeparateHatDescriptors(false);
+  ```
 
 ## Connection Problems:
 Symptom: The ESP32 device does not appear on the PC and/or is visible on mobile devices.  
