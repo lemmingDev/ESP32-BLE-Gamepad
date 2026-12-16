@@ -10,6 +10,8 @@
 #include "NimBLECharacteristic.h"
 #include "NimBLEConnInfo.h"
 #include "BleGamepadConfiguration.h"
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 
 // SInput (https://github.com/HandHeldLegend/SInput-HID) HID report layout. There
 // is no machine-readable spec for this -- these constants were reverse engineered
@@ -197,6 +199,12 @@ public:
     uint8_t rgbRed = 0;
     uint8_t rgbGreen = 0;
     uint8_t rgbBlue = 0;
+
+    // Set on a FEATURES request -- a host (SDL) setting the gamepad up -- for BleGamepad to
+    // send the current input report once the host has opened it. notifyTask, when set, is
+    // woken (a FreeRTOS task notification) so it needn't wait for its next tick.
+    volatile bool hostOpenFlag = false;
+    volatile TaskHandle_t notifyTask = nullptr;
 
 private:
     BleGamepadConfiguration *configuration;

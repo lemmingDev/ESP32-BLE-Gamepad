@@ -159,6 +159,11 @@ void BleSInputReceiver::onWrite(NimBLECharacteristic *pCharacteristic, NimBLECon
     {
         case SINPUT_COMMAND_FEATURES:
             sendFeaturesResponse();
+            hostOpenFlag = true;
+            if (notifyTask)
+            {
+                xTaskNotifyGive(notifyTask);
+            }
             break;
 
         case SINPUT_COMMAND_PLAYERLED:
