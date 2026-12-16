@@ -257,6 +257,7 @@ If you prefer XInput mode, Steam Input maps Xbox controllers by default -- it wi
 - **[GATT vs HID-over-GATT](GattVsHid.md)** -- Architecture, how SDL/game engines reach each service
 - **[NuS Compatibility](docs/NuSCompatibility.md)** -- Using this library alongside NuS-NimBLE-Serial for a BLE serial side channel
 - **[Linux HID Testing](LinuxHIDTesting.md)** -- Testing with hidraw/hidapi on Linux
+- **[Compatibility Options](docs/Compatibility.md)** -- Settings that keep an earlier release's behaviour: when each arrived, and when its default changes
 - **[Troubleshooting Guide](TroubleshootingGuide.md)** -- Common issues and fixes
 
 ## NimBLE
