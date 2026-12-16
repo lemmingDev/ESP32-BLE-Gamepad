@@ -30,6 +30,16 @@ Solution:
 - Review the button mapping configuration in your code.
 - Ensure that each button is correctly assigned according to the library's documentation. 
 
+## Unity Input System Crashes or Mirrored Hat Switches:
+Symptom: Unity crashes when connecting a Generic mode gamepad, or multiple hat switches mirror each other's inputs (Unity Input System versions prior to `1.20.0`).
+
+Solution:
+- Enable separate hat descriptors before calling `bleGamepad.begin(&bleGamepadConfig);`:
+  ```cpp
+  bleGamepadConfig.setSeparateHatDescriptors(true);
+  ```
+- Because this changes the HID report descriptor, forget/unpair the device on the host OS and re-pair after flashing.
+
 ## Connection Problems:
 Symptom: The ESP32 device does not appear on the PC and/or is visible on mobile devices.  
 

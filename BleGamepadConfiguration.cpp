@@ -5,6 +5,7 @@ BleGamepadConfiguration::BleGamepadConfiguration() : _controllerType(CONTROLLER_
                                                      _hidReportId(3),
                                                      _buttonCount(16),
                                                      _hatSwitchCount(1),
+                                                     _separateHatDescriptors(false),
                                                      _whichSpecialButtons{false, false, false, false, false, false, false, false},
                                                      _whichAxes{true, true, true, true, true, true, true, true},
                                                      _whichSimulationControls{false, false, false, false, false},
@@ -111,6 +112,7 @@ uint8_t BleGamepadConfiguration::getControllerType() const { return _controllerT
 uint8_t BleGamepadConfiguration::getHidReportId() const { return _hidReportId; }
 uint16_t BleGamepadConfiguration::getButtonCount() const { return _buttonCount; }
 uint8_t BleGamepadConfiguration::getHatSwitchCount() const { return _hatSwitchCount; }
+bool BleGamepadConfiguration::getSeparateHatDescriptors() const { return _separateHatDescriptors; }
 bool BleGamepadConfiguration::getAutoReport() const { return _autoReport; }
 bool BleGamepadConfiguration::getIncludeStart() const { return _whichSpecialButtons[START_BUTTON]; }
 bool BleGamepadConfiguration::getIncludeSelect() const { return _whichSpecialButtons[SELECT_BUTTON]; }
@@ -192,6 +194,7 @@ void BleGamepadConfiguration::setControllerType(uint8_t value) { _controllerType
 void BleGamepadConfiguration::setHidReportId(uint8_t value) { _hidReportId = value; }
 void BleGamepadConfiguration::setButtonCount(uint16_t value) { _buttonCount = value; }
 void BleGamepadConfiguration::setHatSwitchCount(uint8_t value) { _hatSwitchCount = value; }
+void BleGamepadConfiguration::setSeparateHatDescriptors(bool value) { _separateHatDescriptors = value; }
 void BleGamepadConfiguration::setAutoReport(bool value) { _autoReport = value; }
 void BleGamepadConfiguration::setIncludeStart(bool value) { _whichSpecialButtons[START_BUTTON] = value; }
 void BleGamepadConfiguration::setIncludeSelect(bool value) { _whichSpecialButtons[SELECT_BUTTON] = value; }

@@ -76,8 +76,11 @@ Android maps triggers differently -- see [Notes](#android-axis-mapping) below.
 | Option | Default | Description |
 |--------|---------|-------------|
 | `setHatSwitchCount()` | 1 | Number of hat switches (0-4) |
+| `setSeparateHatDescriptors()` | false | Emit each hat switch in its own Physical Collection (for Unity compatibility) |
 
 Each hat switch uses 4 bits. Values: `HAT_CENTERED`, `HAT_UP`, `HAT_UP_RIGHT`, `HAT_RIGHT`, `HAT_DOWN_RIGHT`, `HAT_DOWN`, `HAT_DOWN_LEFT`, `HAT_LEFT`, `HAT_UP_LEFT`.
+
+For compatibility with Unity (Input System versions prior to `1.20.0`), call `config.setSeparateHatDescriptors(true)` before `begin()`. This emits each hat switch as a standard 4-bit HID field with 4 bits of constant padding inside its own Physical Collection (1 byte per hat) to prevent crashes and hat switch mirroring.
 
 ### Sliders
 

@@ -55,6 +55,7 @@ setEnableSInput	KEYWORD2
 sendReport	KEYWORD2
 setButtonCount	KEYWORD2
 setHatSwitchCount	KEYWORD2
+setSeparateHatDescriptors	KEYWORD2
 setIncludeStart	KEYWORD2
 setIncludeSelect	KEYWORD2
 setIncludeMenu	KEYWORD2
@@ -113,6 +114,7 @@ getTotalSpecialButtonCount	KEYWORD2
 getDesktopSpecialButtonCount	KEYWORD2
 getConsumerSpecialButtonCount	KEYWORD2
 getHatSwitchCount	KEYWORD2
+getSeparateHatDescriptors	KEYWORD2
 getAxisCount	KEYWORD2
 getSimulationCount	KEYWORD2
 getAutoReport	KEYWORD2
