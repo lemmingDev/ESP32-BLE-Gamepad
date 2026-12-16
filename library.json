@@ -1,6 +1,6 @@
 {
   "name": "ESP32-BLE-Gamepad",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Bluetooth LE Gamepad library for the ESP32.",
   "keywords": [
     "communication",
