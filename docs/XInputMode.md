@@ -20,7 +20,7 @@ Use XInput mode when:
 ### References
 
 - [Mystfit/ESP32-BLE-CompositeHID](https://github.com/Mystfit/ESP32-BLE-CompositeHID) -- reference for Xbox HID descriptors and XInput implementation
-- [Xbox BLE HID Descriptor](BleXInputDescriptors.h) -- the descriptor this library uses
+- [Xbox BLE HID Descriptor](../BleXInputDescriptors.h) -- the descriptor this library uses
 - [Linux xpad driver](https://github.com/torvalds/linux/blob/master/drivers/input/joystick/xpad.c) -- kernel driver for Xbox controllers
 - [XUSB22 HID Descriptor](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/xusb22-hid-sample-descriptor)
 

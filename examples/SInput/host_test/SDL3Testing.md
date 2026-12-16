@@ -64,9 +64,9 @@ export SDL_JOYSTICK_HIDAPI_SINPUT=1
 ## 3. Pair the ESP32, same as any other test in this library
 
 If it isn't already paired/trusted/connected, follow
-[LinuxHIDTesting.md](../../LinuxHIDTesting.md) steps 1-5 unchanged — SInput
+[LinuxHIDTesting.md](../../../LinuxHIDTesting.md) steps 1-5 unchanged — SInput
 mode is still HID-over-GATT underneath (see
-[GattVsHid.md](../../GattVsHid.md)), and it registers as a completely normal
+[GattVsHid.md](../../../GattVsHid.md)), and it registers as a completely normal
 Linux joystick too: `/dev/input/js*` appears, `/proc/bus/input/devices`
 shows a real entry, and `jstest --normal /dev/input/jsN` reports 6 axes and
 32 buttons, live. That's not incidental — `BleGamepad.cpp`'s SInput branch
@@ -93,7 +93,7 @@ Two things specific to SInput mode:
   board's flash before reflashing (`esptool.py --port <port> erase_flash`,
   or `pio run -t erase` under PlatformIO) rather than just re-uploading —
   this is the same underlying issue as
-  [TroubleshootingGuide.md](../../TroubleshootingGuide.md)'s "Configuration
+  [TroubleshootingGuide.md](../../../TroubleshootingGuide.md)'s "Configuration
   Changes Not Taking Effect" entry, just also needing the ESP32 side cleared,
   not only the host's.
 
@@ -130,7 +130,7 @@ There's also [sinput_hid_test.py](sinput_hid_test.py) in this directory,
 which talks the same protocol directly over `hidraw`, bypassing SDL
 entirely — useful for isolating a firmware bug from an SDL/driver-layer one.
 If you followed step 3 above via
-[LinuxHIDTesting.md](../../LinuxHIDTesting.md)'s steps 1-5, its step 2
+[LinuxHIDTesting.md](../../../LinuxHIDTesting.md)'s steps 1-5, its step 2
 already set you up a Python venv with the `hid` package installed, so you
 can run it right away:
 
@@ -141,7 +141,7 @@ sudo .venv/bin/python sinput_hid_test.py
 ```
 
 (`sudo` unless you've set up the `hidraw` udev rule from
-[LinuxHIDTesting.md](../../LinuxHIDTesting.md) step 4)
+[LinuxHIDTesting.md](../../../LinuxHIDTesting.md) step 4)
 
 ## What to expect
 
@@ -183,7 +183,7 @@ Battery: 26% (on battery)
   show up, see Troubleshooting below.
 - **Rumble capable** should read `false` — this library's SInput support
   doesn't drive a rumble motor yet, and the Features response says so
-  honestly (see [GattVsHid.md](../../GattVsHid.md)'s note on this).
+  honestly (see [GattVsHid.md](../../../GattVsHid.md)'s note on this).
 
 ## Troubleshooting
 
@@ -205,7 +205,7 @@ it either (see below)**
 **Raw hidapi enumeration finds nothing at all (not just this device)**
 - This is likely a permissions issue on `/dev/hidraw*` itself, not an
   SDL/hidapi-specific one — see the `hidraw` udev rule in
-  [LinuxHIDTesting.md](../../LinuxHIDTesting.md).
+  [LinuxHIDTesting.md](../../../LinuxHIDTesting.md).
 
 **Found it, but VID/PID reads as `0xE502`/`0xBBAB` (or whatever you'd
 customized) instead of `0x2E8A`/`0x10C6`**
