@@ -86,6 +86,8 @@ private:
     uint8_t _dischargingState;
     uint8_t _chargingState;
     uint8_t _powerLevel;
+    bool _batteryLevelSet = false; // setBatteryLevel() called: the sketch reports a battery
+    volatile uint32_t _lastSInputReportMs = 0;
 
     BleConnectionStatus *connectionStatus;
     BleOutputReceiver *outputReceiver = nullptr;
@@ -117,6 +119,8 @@ private:
     void buildSInputDescriptor();
     void buildXInputDescriptor();
     void sendSInputReport();
+    uint8_t sInputPlugStatus() const;
+    void sInputHeartbeatLoop();
     void sendXInputReport();
     void sendGenericReport();
 
@@ -194,6 +198,7 @@ public:
     void setDischargingState(uint8_t dischargingState);
     void setChargingState(uint8_t chargingState);
     void setPowerLevel(uint8_t powerLevel);
+    void setSInputHeartbeatMs(uint32_t ms); // see BleGamepadConfiguration::setSInputHeartbeatMs()
     void setTXPowerLevel(int8_t level = 9);
     int8_t getTXPowerLevel();
     uint8_t batteryLevel;

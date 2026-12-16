@@ -36,6 +36,7 @@ BleGamepadConfiguration::BleGamepadConfiguration() : _controllerType(CONTROLLER_
                                                      _outputReportLength(64),
                                                      _featureReportLength(64),
                                                      _transmitPowerLevel(9),
+                                                     _sinputHeartbeatMs(BLE_GAMEPAD_SINPUT_HEARTBEAT_MS),
                                                      _sinputGamepadType(1),
                                                      _sinputFaceStyle(1),
                                                      _enableTouchpad(false),
@@ -333,6 +334,8 @@ uint8_t BleGamepadConfiguration::getSInputGamepadType() const { return _sinputGa
 uint8_t BleGamepadConfiguration::getSInputFaceStyle() const { return _sinputFaceStyle; }
 void BleGamepadConfiguration::setSInputGamepadType(uint8_t value) { _sinputGamepadType = value; }
 void BleGamepadConfiguration::setSInputFaceStyle(uint8_t value) { _sinputFaceStyle = value; }
+uint32_t BleGamepadConfiguration::getSInputHeartbeatMs() const { return _sinputHeartbeatMs; }
+void BleGamepadConfiguration::setSInputHeartbeatMs(uint32_t value) { _sinputHeartbeatMs = value; }
 bool BleGamepadConfiguration::getEnableTouchpad() const { return _enableTouchpad; }
 uint8_t BleGamepadConfiguration::getTouchpadCount() const { return _touchpadCount; }
 uint8_t BleGamepadConfiguration::getTouchpadFingerCount() const { return _touchpadFingerCount; }

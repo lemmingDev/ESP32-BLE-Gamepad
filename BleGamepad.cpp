@@ -1146,32 +1146,43 @@ void BleGamepad::sendReport(void)
     }
 }
 
+// SInput's plug-status byte, derived from the same state setBatteryLevel() and the
+// power-state setters drive for the standard BLE Battery Service (0x180F). SInput
+// doesn't read that GATT service (see GattVsHid.md), so it needs its own copy here.
+// SDL drops the charge level while this is SINPUT_PLUG_STATUS_UNKNOWN, so a sketch
+// that only calls setBatteryLevel() is taken to run on that battery.
+uint8_t BleGamepad::sInputPlugStatus() const
+{
+    if (_chargingState == POWER_STATE_CHARGING)
+    {
+        return SINPUT_PLUG_STATUS_CHARGING;
+    }
+    if (_batteryPowerInformation == POWER_STATE_NOT_PRESENT || _batteryPowerInformation == POWER_STATE_NOT_SUPPORTED)
+    {
+        return SINPUT_PLUG_STATUS_NO_BATTERY;
+    }
+    if (_dischargingState == POWER_STATE_DISCHARGING)
+    {
+        return SINPUT_PLUG_STATUS_ON_BATTERY;
+    }
+    // Neither charging nor discharging with a battery: on external power and full.
+    if (_dischargingState == POWER_STATE_NOT_DISCHARGING && _chargingState == POWER_STATE_NOT_CHARGING)
+    {
+        return SINPUT_PLUG_STATUS_CHARGED;
+    }
+    if (_batteryLevelSet || _batteryPowerInformation == POWER_STATE_PRESENT)
+    {
+        return SINPUT_PLUG_STATUS_ON_BATTERY;
+    }
+    return SINPUT_PLUG_STATUS_UNKNOWN;
+}
+
 void BleGamepad::sendSInputReport()
 {
     uint8_t m[SINPUT_REPORT_LEN_INPUT];
     memset(m, 0, sizeof(m));
 
-    // Derived from the same state setBatteryLevel()/setBatteryPowerInformation()/
-    // setChargingState()/setDischargingState() already drive for the standard BLE
-    // Battery Service (0x180F) -- SInput doesn't read that GATT service (see
-    // GattVsHid.md), so it needs its own copy of the same information here.
-    // There's no dedicated signal in this library for "finished charging", so
-    // SINPUT_PLUG_STATUS_CHARGED is never produced; a still-connected charger
-    // that's stopped topping up reports as SINPUT_PLUG_STATUS_CHARGING.
-    uint8_t plugStatus = SINPUT_PLUG_STATUS_UNKNOWN;
-    if (_chargingState == POWER_STATE_CHARGING)
-    {
-        plugStatus = SINPUT_PLUG_STATUS_CHARGING;
-    }
-    else if (_batteryPowerInformation == POWER_STATE_NOT_PRESENT || _batteryPowerInformation == POWER_STATE_NOT_SUPPORTED)
-    {
-        plugStatus = SINPUT_PLUG_STATUS_NO_BATTERY;
-    }
-    else if (_dischargingState == POWER_STATE_DISCHARGING)
-    {
-        plugStatus = SINPUT_PLUG_STATUS_ON_BATTERY;
-    }
-    m[SINPUT_IN_IDX_PLUG_STATUS] = plugStatus;
+    m[SINPUT_IN_IDX_PLUG_STATUS] = sInputPlugStatus();
     m[SINPUT_IN_IDX_CHARGE_LEVEL] = batteryLevel;
 
     uint8_t buttons0 = 0;
@@ -1339,6 +1350,7 @@ void BleGamepad::sendSInputReport()
 
     this->sInputGamepad->setValue(m, sizeof(m));
     this->sInputGamepad->notify();
+    _lastSInputReportMs = millis();
 }
 
 void BleGamepad::sendXInputReport()
@@ -2088,6 +2100,7 @@ bool BleGamepad::isConnected(void)
 void BleGamepad::setBatteryLevel(uint8_t level)
 {
     this->batteryLevel = level;
+    _batteryLevelSet = true;
     if (hid != 0)
     {
 
@@ -2556,6 +2569,54 @@ void BleGamepad::setPowerStateAll(uint8_t batteryPowerInformation, uint8_t disch
         this->pCharacteristic_Power_State->setValue(&powerStateBits, 1);
         this->pCharacteristic_Power_State->notify();
     }
+
+    // SInput carries the power state in its input report (sInputPlugStatus()), so send
+    // one now instead of waiting for the next button or axis change.
+    if (enableSInput && configuration.getAutoReport())
+    {
+        sendReport();
+    }
+}
+
+void BleGamepad::setSInputHeartbeatMs(uint32_t ms)
+{
+    configuration.setSInputHeartbeatMs(ms);
+}
+
+// Runs at the end of taskServer, which used to park itself forever. In SInput mode it
+// resends the input report once it has been idle for getSInputHeartbeatMs(), so the
+// host keeps getting battery and power state while nothing moves. It wakes at least
+// once a second, so a changed period applies promptly. The resend runs on this task,
+// alongside the sketch's own reports: each builds its report in a local buffer and
+// NimBLE serializes the notifications.
+void BleGamepad::sInputHeartbeatLoop()
+{
+    if (!enableSInput)
+    {
+        vTaskDelay(portMAX_DELAY);
+        return;
+    }
+    for (;;)
+    {
+        uint32_t period = configuration.getSInputHeartbeatMs();
+        uint32_t wait = 1000;
+        if (period > 0)
+        {
+            uint32_t idle = millis() - _lastSInputReportMs;
+            if (idle >= period)
+            {
+                sendReport(); // a no-op while disconnected
+                _lastSInputReportMs = millis();
+                idle = 0;
+            }
+            if (period - idle < wait)
+            {
+                wait = period - idle;
+            }
+        }
+        TickType_t ticks = pdMS_TO_TICKS(wait);
+        vTaskDelay(ticks ? ticks : 1);
+    }
 }
 
 void BleGamepad::setBatteryPowerInformation(uint8_t batteryPowerInformation)
@@ -2813,5 +2874,5 @@ void BleGamepad::taskServer(void *pvParameter)
 
     BleGamepadInstance->hid->setBatteryLevel(BleGamepadInstance->batteryLevel);
 
-    vTaskDelay(portMAX_DELAY); // delay(portMAX_DELAY);
+    BleGamepadInstance->sInputHeartbeatLoop();
 }
