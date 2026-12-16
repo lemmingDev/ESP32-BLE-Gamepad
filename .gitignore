@@ -47,7 +47,7 @@ bin/
 obj/
 
 # ========================
-# Python (test scripts, e.g. examples/SInput/SInputPlayerLED)
+# Python (test scripts, e.g. examples/SInput/host_test)
 # ========================
 __pycache__/
 *.pyc

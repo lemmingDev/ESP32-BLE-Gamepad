@@ -443,7 +443,7 @@ sudo ldconfig
 
 ### Testing
 
-See [examples/SInput/SInputPlayerLED/host_test/SDL3Testing.md](../examples/SInput/SInputPlayerLED/host_test/SDL3Testing.md) for a complete testing walkthrough with a ready-to-run SDL3 test program.
+See [examples/SInput/host_test/SDL3Testing.md](../examples/SInput/host_test/SDL3Testing.md) for a complete testing walkthrough with a ready-to-run SDL3 test program.
 
 ### Linux Pairing
 
@@ -618,7 +618,9 @@ For games that need custom mappings:
 
 See the [examples/SInput/](../examples/SInput/) directory:
 
-- **SInputPlayerLED.ino** -- Rumble + player LED + battery ramp
+- **SInputPlayerLED.ino** -- Player LED assignment
+- **SInputRumble.ino** -- Rumble/vibration reception
+- **SInputBattery.ino** -- Battery level reporting
 - **SInputRGB.ino** -- RGB LED via discrete PWM pins
 - **SInputRGB_NeoPixel.ino** -- RGB LED via WS2812/NeoPixel strip
 - **SInputFullGamepad.ino** -- All inputs (25 buttons, 2 sticks, 2 triggers, D-pad, Start/Back/Home)
