@@ -267,12 +267,12 @@ void loop()
         lastStatusTime = millis();
 
         String status = "uptime_ms=" + String(millis()) +
-                         " gamepad_connected=" + (bleGamepad.isConnected() ? "yes" : "no") +
-                         " host_mac=" + String(bleGamepad.getAddress().toString().c_str()) +
-                         " button3=" + (buttonHeld ? "PRESSED" : "released") +
-                         " button4=" + (button4Held ? "PRESSED" : "released") +
-                         " battery=" + String(batteryLevel) +
-                         " free_heap=" + String(ESP.getFreeHeap());
+                        " gamepad_connected=" + (bleGamepad.isConnected() ? "yes" : "no") +
+                        " host_mac=" + String(bleGamepad.getAddress().toString().c_str()) +
+                        " button3=" + (buttonHeld ? "PRESSED" : "released") +
+                        " button4=" + (button4Held ? "PRESSED" : "released") +
+                        " battery=" + String(batteryLevel) +
+                        " free_heap=" + String(ESP.getFreeHeap());
         NuSerial.println(status);
         Serial.println(status);
     }

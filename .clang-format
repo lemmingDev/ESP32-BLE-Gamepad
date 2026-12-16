@@ -24,3 +24,6 @@ AlignTrailingComments: true
 # ESP-IDF/Arduino headers are often order-sensitive (macros defined before
 # a later #include changes its behavior), so don't reorder them.
 SortIncludes: Never
+
+# Every file ends with a newline (.editorconfig insert_final_newline).
+InsertNewlineAtEOF: true

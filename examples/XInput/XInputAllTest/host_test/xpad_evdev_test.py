@@ -27,7 +27,9 @@ Run while XInputAllTest.ino is circling:
 Fallback: if python evdev isn't available, the script still runs the
 hid / /proc / FF enumeration checks and skips the streaming loop.
 """
-import sys, time, glob, re
+import glob
+import re
+import sys
 
 VID, PID_ONES, PID_SERIESX = 0x045E, 0x02FD, 0x0B13
 
@@ -47,8 +49,9 @@ def check_hidapi():
 
 def check_proc():
     try:
-        txt = open("/proc/bus/input/devices").read()
-    except Exception as e:
+        with open("/proc/bus/input/devices") as f:
+            txt = f.read()
+    except OSError as e:
         print(f"/proc/bus/input/devices: {e}", file=sys.stderr)
         return
     # Find blocks mentioning Microsoft/Xbox vs HID
@@ -109,5 +112,5 @@ if __name__ == "__main__":
         import signal
         signal.alarm(10)
         stream_evdev()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - report any failure, then run the remaining checks
         print(f"stream: {e}", file=sys.stderr)

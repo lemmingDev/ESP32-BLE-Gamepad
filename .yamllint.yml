@@ -1,0 +1,7 @@
+---
+# yamllint config for the workflow and issue-template YAML under .github/.
+extends: default
+
+rules:
+  # Workflow run: scripts and long descriptions read better unwrapped.
+  line-length: disable

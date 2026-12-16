@@ -5,7 +5,8 @@
 #
 # Produces <PROGNAME>-factory.bin next to firmware.bin in $BUILD_DIR.
 
-Import("env")  # noqa: F821 (injected by PlatformIO)
+# ruff: noqa: F821 - PlatformIO injects Import() and env into SCons scripts
+Import("env")
 
 board_config = env.BoardConfig()
 
@@ -46,8 +47,8 @@ def esptool_command(env):
             # behaviour of running it through Python.
             is_python_script = True
     if is_python_script:
-        return ['"$PYTHONEXE"', '"%s"' % esptool]
-    return ['"%s"' % esptool]
+        return ['"$PYTHONEXE"', f'"{esptool}"']
+    return [f'"{esptool}"']
 
 
 def merge_bin(source, target, env):
@@ -66,7 +67,7 @@ def merge_bin(source, target, env):
         chip,
         "merge_bin",
         "-o",
-        '"%s"' % merged_path,
+        f'"{merged_path}"',
         "--flash_mode",
         flash_mode,
         "--flash_freq",
@@ -75,9 +76,9 @@ def merge_bin(source, target, env):
         flash_size,
     ]
     for item in segments:
-        cmd.append(item if item.startswith("0x") else '"%s"' % item)
+        cmd.append(item if item.startswith("0x") else f'"{item}"')
 
-    env.Execute(env.VerboseAction(" ".join(cmd), "Merging %s" % merged_path))
+    env.Execute(env.VerboseAction(" ".join(cmd), f"Merging {merged_path}"))
 
 
 env.AddPostAction("$BUILD_DIR/${PROGNAME}.bin", merge_bin)

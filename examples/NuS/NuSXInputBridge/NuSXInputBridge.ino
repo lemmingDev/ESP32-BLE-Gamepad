@@ -53,7 +53,7 @@ BleGamepadConfiguration config;
 unsigned long lastStateTime = 0;
 size_t lastNusSubscribers = 0;
 unsigned long nusGreetAt = 0; // millis() timestamp for the delayed greeting, 0 = none pending
-String nusLine; // Accumulates one incoming NUS line
+String nusLine;               // Accumulates one incoming NUS line
 
 // Local mirrors of device state for the `status` readout.
 int16_t stLX = 0, stLY = 0, stRX = 0, stRY = 0;
@@ -171,10 +171,26 @@ void handleCommand(String cmd)
 {
     cmd.toLowerCase();
 
-    if (cmd == "help") { printHelp(); return; }
-    if (cmd == "proto?") { NuSerial.println("proto " NUS_PROFILE_ID " " + String(NUS_PROTO_VER)); return; }
-    if (cmd == "status") { pushState(); return; }
-    if (cmd == "rumble?") { pushRumble(); return; }
+    if (cmd == "help")
+    {
+        printHelp();
+        return;
+    }
+    if (cmd == "proto?")
+    {
+        NuSerial.println("proto " NUS_PROFILE_ID " " + String(NUS_PROTO_VER));
+        return;
+    }
+    if (cmd == "status")
+    {
+        pushState();
+        return;
+    }
+    if (cmd == "rumble?")
+    {
+        pushRumble();
+        return;
+    }
     if (cmd.startsWith("special "))
     {
         // special <start|select|home|back> <on|off> (back = Share byte).
@@ -187,22 +203,38 @@ void handleCommand(String cmd)
             String onoff = cmd.substring(sp + 1);
             int button = -1;
             bool isBack = false;
-            if (which == "start") button = 10;
-            else if (which == "select") button = 9;
-            else if (which == "home") button = 11;
-            else if (which == "back") isBack = true;
+            if (which == "start")
+                button = 10;
+            else if (which == "select")
+                button = 9;
+            else if (which == "home")
+                button = 11;
+            else if (which == "back")
+                isBack = true;
             if ((button > 0 || isBack) && (onoff == "on" || onoff == "off"))
             {
                 bool on = (onoff == "on");
                 if (isBack)
                 {
-                    if (on) { bleGamepad.pressSpecialButton(BACK_BUTTON); }
-                    else { bleGamepad.releaseSpecialButton(BACK_BUTTON); }
+                    if (on)
+                    {
+                        bleGamepad.pressSpecialButton(BACK_BUTTON);
+                    }
+                    else
+                    {
+                        bleGamepad.releaseSpecialButton(BACK_BUTTON);
+                    }
                 }
                 else
                 {
-                    if (on) { bleGamepad.press(button); }
-                    else { bleGamepad.release(button); }
+                    if (on)
+                    {
+                        bleGamepad.press(button);
+                    }
+                    else
+                    {
+                        bleGamepad.release(button);
+                    }
                 }
                 NuSerial.println("ok " + cmd);
             }
@@ -241,15 +273,26 @@ void handleCommand(String cmd)
         {
             int sp = cmd.indexOf(' ', idx);
             String tok = (sp > 0 || i == 3) ? cmd.substring(idx, sp > 0 ? sp : cmd.length()) : "";
-            if (tok.length() == 0) { ok = 0; break; }
+            if (tok.length() == 0)
+            {
+                ok = 0;
+                break;
+            }
             p[i] = tok.toInt();
-            if (p[i] < 0 || p[i] > 3) { ok = 0; break; }
+            if (p[i] < 0 || p[i] > 3)
+            {
+                ok = 0;
+                break;
+            }
             idx = sp + 1;
         }
         if (ok)
         {
             bleGamepad.setPowerStateAll((uint8_t)p[0], (uint8_t)p[1], (uint8_t)p[2], (uint8_t)p[3]);
-            stPower[0] = p[0]; stPower[1] = p[1]; stPower[2] = p[2]; stPower[3] = p[3];
+            stPower[0] = p[0];
+            stPower[1] = p[1];
+            stPower[2] = p[2];
+            stPower[3] = p[3];
             NuSerial.println("ok " + cmd);
         }
         else
@@ -333,7 +376,14 @@ void handleCommand(String cmd)
         int b = cmd.substring(press ? 6 : 8).toInt();
         if (b >= 1 && b <= 11)
         {
-            if (press) { bleGamepad.press(b); } else { bleGamepad.release(b); }
+            if (press)
+            {
+                bleGamepad.press(b);
+            }
+            else
+            {
+                bleGamepad.release(b);
+            }
             NuSerial.println(String(press ? "ok pressed " : "ok released ") + String(b));
         }
         else
@@ -352,9 +402,24 @@ void handleCommand(String cmd)
             String which = cmd.substring(6, s1);
             int16_t x = (int16_t)cmd.substring(s1 + 1, s2).toInt();
             int16_t y = (int16_t)cmd.substring(s2 + 1).toInt();
-            if (which == "left") { bleGamepad.setLeftThumb(x, y); stLX = x; stLY = y; NuSerial.println("ok " + cmd); }
-            else if (which == "right") { bleGamepad.setRightThumb(x, y); stRX = x; stRY = y; NuSerial.println("ok " + cmd); }
-            else { NuSerial.println("err usage: stick <left|right> <x> <y>"); }
+            if (which == "left")
+            {
+                bleGamepad.setLeftThumb(x, y);
+                stLX = x;
+                stLY = y;
+                NuSerial.println("ok " + cmd);
+            }
+            else if (which == "right")
+            {
+                bleGamepad.setRightThumb(x, y);
+                stRX = x;
+                stRY = y;
+                NuSerial.println("ok " + cmd);
+            }
+            else
+            {
+                NuSerial.println("err usage: stick <left|right> <x> <y>");
+            }
         }
         else
         {
@@ -371,7 +436,8 @@ void handleCommand(String cmd)
             int16_t l = (int16_t)cmd.substring(8, s1).toInt();
             int16_t r = (int16_t)cmd.substring(s1 + 1).toInt();
             bleGamepad.setTriggers(l, r);
-            stLT = l; stRT = r;
+            stLT = l;
+            stRT = r;
             NuSerial.println("ok " + cmd);
         }
         else

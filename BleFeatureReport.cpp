@@ -29,36 +29,48 @@ void BleFeatureReceiver::buildFeatureReport()
 {
     uint8_t caps = 0;
 
-    if (configuration->getEnableRumble())     caps |= FEAT_CAP_RUMBLE;
-    if (configuration->getEnablePlayerLED())  caps |= FEAT_CAP_PLAYERLED;
-    if (configuration->getIncludeAccelerometer()) caps |= FEAT_CAP_ACCELEROMETER;
-    if (configuration->getIncludeGyroscope())     caps |= FEAT_CAP_GYROSCOPE;
-    if (configuration->getIncludeXAxis() || configuration->getIncludeYAxis())   caps |= FEAT_CAP_LEFT_STICK;
-    if (configuration->getIncludeZAxis() || configuration->getIncludeRzAxis()) caps |= FEAT_CAP_RIGHT_STICK;
-    if (configuration->getIncludeRxAxis()) caps |= FEAT_CAP_LEFT_TRIGGER;
-    if (configuration->getIncludeRyAxis()) caps |= FEAT_CAP_RIGHT_TRIGGER;
+    if (configuration->getEnableRumble())
+        caps |= FEAT_CAP_RUMBLE;
+    if (configuration->getEnablePlayerLED())
+        caps |= FEAT_CAP_PLAYERLED;
+    if (configuration->getIncludeAccelerometer())
+        caps |= FEAT_CAP_ACCELEROMETER;
+    if (configuration->getIncludeGyroscope())
+        caps |= FEAT_CAP_GYROSCOPE;
+    if (configuration->getIncludeXAxis() || configuration->getIncludeYAxis())
+        caps |= FEAT_CAP_LEFT_STICK;
+    if (configuration->getIncludeZAxis() || configuration->getIncludeRzAxis())
+        caps |= FEAT_CAP_RIGHT_STICK;
+    if (configuration->getIncludeRxAxis())
+        caps |= FEAT_CAP_LEFT_TRIGGER;
+    if (configuration->getIncludeRyAxis())
+        caps |= FEAT_CAP_RIGHT_TRIGGER;
 
-    if (featureReportLength > 0) featureBuffer[0] = caps;
-    if (featureReportLength > 1) featureBuffer[1] = (uint8_t)configuration->getButtonCount();
-    if (featureReportLength > 2) featureBuffer[2] = configuration->getAxisCount();
-    if (featureReportLength > 3) featureBuffer[3] = configuration->getHatSwitchCount();
+    if (featureReportLength > 0)
+        featureBuffer[0] = caps;
+    if (featureReportLength > 1)
+        featureBuffer[1] = (uint8_t)configuration->getButtonCount();
+    if (featureReportLength > 2)
+        featureBuffer[2] = configuration->getAxisCount();
+    if (featureReportLength > 3)
+        featureBuffer[3] = configuration->getHatSwitchCount();
 }
 
-void BleFeatureReceiver::onRead(NimBLECharacteristic *pCharacteristic, NimBLEConnInfo& connInfo)
+void BleFeatureReceiver::onRead(NimBLECharacteristic *pCharacteristic, NimBLEConnInfo &connInfo)
 {
     // Serve whatever is in the buffer -- the capability defaults from the
     // constructor, or whatever setFeatureBuffer() / a host onWrite last stored.
     pCharacteristic->setValue(featureBuffer, featureReportLength);
 }
 
-void BleFeatureReceiver::onWrite(NimBLECharacteristic *pCharacteristic, NimBLEConnInfo& connInfo)
+void BleFeatureReceiver::onWrite(NimBLECharacteristic *pCharacteristic, NimBLEConnInfo &connInfo)
 {
     // Retrieve data sent from the host
     std::string value = pCharacteristic->getValue();
 
-    const uint8_t* raw = (const uint8_t*)value.c_str();
+    const uint8_t *raw = (const uint8_t *)value.c_str();
     size_t length = 0;
-    const uint8_t* data = stripReportIdIfPresent(raw, value.length(), featureReportLength, length);
+    const uint8_t *data = stripReportIdIfPresent(raw, value.length(), featureReportLength, length);
 
     if (length <= featureReportLength && memcmp(data, featureBuffer, length) != 0)
     {

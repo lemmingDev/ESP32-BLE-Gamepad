@@ -2,13 +2,13 @@
 #include "NimBLELog.h"
 #include "NimBLEAdvertising.h"
 
-static const char* LOG_TAG = "BleConnectionStatus";
+static const char *LOG_TAG = "BleConnectionStatus";
 
 BleConnectionStatus::BleConnectionStatus(void)
 {
 }
 
-void BleConnectionStatus::onConnect(NimBLEServer *pServer, NimBLEConnInfo& connInfo)
+void BleConnectionStatus::onConnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo)
 {
     NIMBLE_LOGD(LOG_TAG, "onConnect - Connected Address: %s", std::string(connInfo.getAddress()).c_str());
     pServer->updateConnParams(connInfo.getConnHandle(), 6, 7, 0, 600);
@@ -34,14 +34,14 @@ void BleConnectionStatus::onConnect(NimBLEServer *pServer, NimBLEConnInfo& connI
     }
 }
 
-void BleConnectionStatus::onDisconnect(NimBLEServer* pServer, NimBLEConnInfo& connInfo, int reason)
+void BleConnectionStatus::onDisconnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo, int reason)
 {
     NIMBLE_LOGD(LOG_TAG, "onDisconnectConnect - Disconnected Address: %s", std::string(connInfo.getAddress()).c_str());
     this->authenticatedConnHandles.erase(connInfo.getConnHandle());
     this->connected = !this->authenticatedConnHandles.empty();
 }
 
-void BleConnectionStatus::onAuthenticationComplete(NimBLEConnInfo& connInfo)
+void BleConnectionStatus::onAuthenticationComplete(NimBLEConnInfo &connInfo)
 {
     NIMBLE_LOGD(LOG_TAG, "onAuthenticationComplete - Authenticated Address: %s", std::string(connInfo.getAddress()).c_str());
     this->authenticatedConnHandles.insert(connInfo.getConnHandle());

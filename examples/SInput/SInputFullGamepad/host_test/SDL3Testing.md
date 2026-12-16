@@ -2,7 +2,7 @@
 
 This walks through verifying SInputFullGamepad.ino end-to-end against a real
 SDL3 app on Linux: buttons/axes, Player LED, and the battery ramp added in
-this example GÇö using [sdl3_gamepad_test.c](sdl3_gamepad_test.c), a small
+this example â€” using [sdl3_gamepad_test.c](sdl3_gamepad_test.c), a small
 standalone test program in this directory.
 
 ## 1. Get an SDL3 build that actually has the SInput driver
@@ -10,14 +10,14 @@ standalone test program in this directory.
 The SInput `hidapi` driver landed in SDL3 via
 [libsdl-org/SDL#13343](https://github.com/libsdl-org/SDL/pull/13343). As of
 this writing, Debian/Ubuntu's `libsdl3-dev` package (stable and testing/
-unstable alike) is still on the 3.2.x series GÇö no SInput driver. You need
+unstable alike) is still on the 3.2.x series â€” no SInput driver. You need
 3.4.x or newer. Check what you've got first:
 
 ```bash
 pkg-config --modversion sdl3   # if this prints 3.2.x (or errors: not installed), build from source below
 ```
 
-If your distro happens to already carry GëÑ3.4.x (check
+If your distro happens to already carry â‰¥3.4.x (check
 `apt-cache policy libsdl3-dev`, or Debian *experimental* which had `3.4.14`
 as of August 2026), a regular package install is fine and you can skip to
 [step 2](#2-enable-the-sinput-hidapi-driver):
@@ -42,7 +42,7 @@ sudo ldconfig
 ```
 
 (swap `release-3.4.14` for whatever the current 3.4.x tag is if that one's
-gone stale GÇö `git ls-remote --tags https://github.com/libsdl-org/SDL.git` to
+gone stale â€” `git ls-remote --tags https://github.com/libsdl-org/SDL.git` to
 check)
 
 Confirm it worked:
@@ -64,42 +64,42 @@ export SDL_JOYSTICK_HIDAPI_SINPUT=1
 ## 3. Pair the ESP32, same as any other test in this library
 
 If it isn't already paired/trusted/connected, follow
-[LinuxHIDTesting.md](../../LinuxHIDTesting.md) steps 1-5 unchanged GÇö SInput
+[LinuxHIDTesting.md](../../../../LinuxHIDTesting.md) steps 1-5 unchanged â€” SInput
 mode is still HID-over-GATT underneath (see
-[GattVsHid.md](../../GattVsHid.md)), and it registers as a completely normal
+[GattVsHid.md](../../../../GattVsHid.md)), and it registers as a completely normal
 Linux joystick too: `/dev/input/js*` appears, `/proc/bus/input/devices`
 shows a real entry, and `jstest --normal /dev/input/jsN` reports 6 axes and
-32 buttons, live. That's not incidental GÇö `BleGamepad.cpp`'s SInput branch
+32 buttons, live. That's not incidental â€” `BleGamepad.cpp`'s SInput branch
 deliberately gives Input Report 0x01's buttons/axes fields real HID usages
 (Button page, Generic Desktop X/Y/Z/Rz/Rx/Ry) over the exact same bytes SDL
 reads by fixed offset, specifically so both paths work off one descriptor.
 Only Reports 0x02/0x03 (SInput's own command/feature-response and
-output-command reports) stay opaque GÇö nothing outside SDL's SInput driver
+output-command reports) stay opaque â€” nothing outside SDL's SInput driver
 (or an app speaking the same protocol) needs to read those.
 
 Two things specific to SInput mode:
 
 - `bleGamepadConfig.setEnableSInput(true)` switches the advertised VID/PID to
   `0x2E8A`/`0x10C6` (SDL's hardcoded SInput allowlist requires that exact
-  pair GÇö see `BleGamepadConfiguration.h`). If you'd previously paired this
+  pair â€” see `BleGamepadConfiguration.h`). If you'd previously paired this
   same board while it was running different firmware (a different VID/PID,
-  or a different example), remove the old bonding first GÇö
-  `bluetoothctl remove <address>` GÇö then re-pair.
+  or a different example), remove the old bonding first â€”
+  `bluetoothctl remove <address>` â€” then re-pair.
 - If that re-pair fails with `org.bluez.Error.AuthenticationFailed` (check
-  with `sudo btmon -i hci0` in a second terminal GÇö you'll see
+  with `sudo btmon -i hci0` in a second terminal â€” you'll see
   `SMP: Pairing Failed (0x05)  Reason: Passkey entry failed`), removing the
   bond from the *host* side isn't enough: the ESP32 still has its half of the
   old bond in flash, and the two sides' keys no longer agree. Fully erase the
   board's flash before reflashing (`esptool.py --port <port> erase_flash`,
-  or `pio run -t erase` under PlatformIO) rather than just re-uploading GÇö
+  or `pio run -t erase` under PlatformIO) rather than just re-uploading â€”
   this is the same underlying issue as
-  [TroubleshootingGuide.md](../../TroubleshootingGuide.md)'s "Configuration
+  [TroubleshootingGuide.md](../../../../TroubleshootingGuide.md)'s "Configuration
   Changes Not Taking Effect" entry, just also needing the ESP32 side cleared,
   not only the host's.
 
 ## 4. Build and run the test program
 
-No display needed GÇö this only calls `SDL_Init(SDL_INIT_GAMEPAD)`, so it runs
+No display needed â€” this only calls `SDL_Init(SDL_INIT_GAMEPAD)`, so it runs
 fine over SSH on a headless box:
 
 ```bash
@@ -122,15 +122,15 @@ joystick/gamepad/hidapi subsystem):
 This is a runtime flag, not a rebuild, so it can't reach logging gated behind
 the SInput driver's own `DEBUG_SINPUT_INIT`/`DEBUG_SINPUT_PROTOCOL` macros
 (those are compiled out entirely unless you edit
-`src/joystick/hidapi/SDL_hidapi_sinput.c` and rebuild SDL) GÇö but it does
+`src/joystick/hidapi/SDL_hidapi_sinput.c` and rebuild SDL) â€” but it does
 surface whatever SDL already logs at debug/verbose priority elsewhere in the
 hidapi/joystick stack, at no cost beyond the flag.
 
 There's also [sinput_hid_test.py](sinput_hid_test.py) in this directory,
 which talks the same protocol directly over `hidraw`, bypassing SDL
-entirely GÇö useful for isolating a firmware bug from an SDL/driver-layer one.
+entirely â€” useful for isolating a firmware bug from an SDL/driver-layer one.
 If you followed step 3 above via
-[LinuxHIDTesting.md](../../LinuxHIDTesting.md)'s steps 1-5, its step 2
+[LinuxHIDTesting.md](../../../../LinuxHIDTesting.md)'s steps 1-5, its step 2
 already set you up a Python venv with the `hid` package installed, so you
 can run it right away:
 
@@ -141,7 +141,7 @@ sudo .venv/bin/python sinput_hid_test.py
 ```
 
 (`sudo` unless you've set up the `hidraw` udev rule from
-[LinuxHIDTesting.md](../../LinuxHIDTesting.md) step 4)
+[LinuxHIDTesting.md](../../../../LinuxHIDTesting.md) step 4)
 
 ## What to expect
 
@@ -160,16 +160,16 @@ Battery: 26% (on battery)
 ...
 ```
 
-- **VID/PID** should read `0x2E8A`/`0x10C6` GÇö if it shows this library's
+- **VID/PID** should read `0x2E8A`/`0x10C6` â€” if it shows this library's
   usual default (`0xE502`/`0xBBAB`) instead, `setEnableSInput(true)` isn't
   taking effect (check it's called before `begin()`, and that you're not
   also calling `setVid()`/`setPid()` afterwards and overriding it).
 - **Underlying device path** is the `hidraw` node SDL opened for this
-  gamepad GÇö hand it straight to `sinput_hid_test.py --device <path>` (see
+  gamepad â€” hand it straight to `sinput_hid_test.py --device <path>` (see
   below) to test the same connection at the raw protocol level, or watch for
   it in a concurrent `sudo btmon -i hci0` capture.
 - **Player LED capable (SDL's view)** is `SDL_PROP_GAMEPAD_CAP_PLAYER_LED_BOOLEAN`
-  GÇö this is the public-API window onto the internal `player_leds_supported`
+  â€” this is the public-API window onto the internal `player_leds_supported`
   flag. It should read `true`; if it prints `false`, see Troubleshooting
   below.
 - **Button 0** toggles roughly once a second, tracking BUTTON_1 in the
@@ -177,19 +177,19 @@ Battery: 26% (on battery)
 - **Battery** climbs from 25 to 90 and back down over about 40 seconds, `on
   battery` throughout (the sketch never reports charging).
 - Every 3 seconds the test program itself calls
-  `SDL_SetGamepadPlayerIndex()`, cycling 0GåÆ1GåÆ2GåÆ3GåÆ0..., and prints
-  `succeeded`/`FAILED` for each call GÇö watch the ESP32's own Serial Monitor
+  `SDL_SetGamepadPlayerIndex()`, cycling 0â†’1â†’2â†’3â†’0..., and prints
+  `succeeded`/`FAILED` for each call â€” watch the ESP32's own Serial Monitor
   at the same time for a matching `Player LED index: N` line. If it doesn't
   show up, see Troubleshooting below.
-- **Rumble capable** should read `false` GÇö this library's SInput support
+- **Rumble capable** should read `false` â€” this library's SInput support
   doesn't drive a rumble motor yet, and the Features response says so
-  honestly (see [GattVsHid.md](../../GattVsHid.md)'s note on this).
+  honestly (see [GattVsHid.md](../../../../GattVsHid.md)'s note on this).
 
 ## Troubleshooting
 
 **The test program never finds a gamepad at all, and raw hidapi doesn't see
 it either (see below)**
-- Re-check step 1 GÇö `pkg-config --modversion sdl3` printing `3.2.x` here is
+- Re-check step 1 â€” `pkg-config --modversion sdl3` printing `3.2.x` here is
   the most common cause, since 3.2.x has no SInput driver at all.
 - Confirm the hint from step 2 actually reached the process: SDL reads
   `SDL_JOYSTICK_HIDAPI_SINPUT` from the environment at `SDL_Init()` time, so
@@ -198,19 +198,19 @@ it either (see below)**
 - To check whether hidapi sees the device at all, independent of SDL's
   gamepad-layer VID/PID matching, a couple of lines of `SDL_hid_init()` +
   `SDL_hid_enumerate(0, 0)` (see `<SDL3/SDL_hidapi.h>`) will list every HID
-  device hidapi can see, with vendor/product IDs GÇö a much smaller surface to
+  device hidapi can see, with vendor/product IDs â€” a much smaller surface to
   debug than the full gamepad stack. If that also comes back empty, see the
   next entry.
 
 **Raw hidapi enumeration finds nothing at all (not just this device)**
 - This is likely a permissions issue on `/dev/hidraw*` itself, not an
-  SDL/hidapi-specific one GÇö see the `hidraw` udev rule in
-  [LinuxHIDTesting.md](../../LinuxHIDTesting.md).
+  SDL/hidapi-specific one â€” see the `hidraw` udev rule in
+  [LinuxHIDTesting.md](../../../../LinuxHIDTesting.md).
 
 **Found it, but VID/PID reads as `0xE502`/`0xBBAB` (or whatever you'd
 customized) instead of `0x2E8A`/`0x10C6`**
 - `setEnableSInput(true)` wasn't the last VID/PID-affecting call before
-  `begin()` GÇö see the note in step 3 above.
+  `begin()` â€” see the note in step 3 above.
 
 **Buttons/axes work, but Player LED never reaches the device (no Serial
 log line on the ESP32), even though `sdl3_gamepad_test` prints
@@ -220,6 +220,6 @@ view)" prints `false`**
   and compare its Features response dump (specifically the `PLAYERLED`
   capability bit) against `sdl3_gamepad_test.c`'s "Player LED capable (SDL's
   view)" line. If they disagree, `BleSInput.h`'s `SINPUT_FEAT_IDX_*` offsets
-  no longer match SDL's actual `src/joystick/hidapi/SDL_hidapi_sinput.c` GÇö
+  no longer match SDL's actual `src/joystick/hidapi/SDL_hidapi_sinput.c` â€”
   diff that file at your SDL version's tag against `BleSInput.h`'s offsets
   and correct them to match.

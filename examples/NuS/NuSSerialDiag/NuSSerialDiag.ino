@@ -81,7 +81,7 @@ unsigned long lastLedToggleTime = 0;
 
 size_t lastNusSubscribers = 0;
 unsigned long nusGreetAt = 0; // millis() timestamp for the delayed greeting, 0 = none pending
-String nusLine; // Accumulates one incoming NUS line
+String nusLine;               // Accumulates one incoming NUS line
 
 void setup()
 {

@@ -137,8 +137,8 @@ void setup()
     Serial.printf("\nESP32-BLE-Gamepad test firmware starting\n  build: %s\n  built: %s\n",
                   BLE_GAMEPAD_LIB_VERSION, BLE_GAMEPAD_BUILD_TIME);
 
-    //bleGamepadConfig.setControllerType(CONTROLLER_TYPE_GAMEPAD);
-    //bleGamepadConfig.setControllerType(CONTROLLER_TYPE_JOYSTICK);
+    // bleGamepadConfig.setControllerType(CONTROLLER_TYPE_GAMEPAD);
+    // bleGamepadConfig.setControllerType(CONTROLLER_TYPE_JOYSTICK);
 
     bleGamepadConfig.setAutoReport(false); // reports are sent explicitly below
     bleGamepadConfig.setButtonCount(BUTTON_COUNT);
@@ -148,8 +148,8 @@ void setup()
     // HID descriptor keeps Android's report parser reading button offsets right.
     bleGamepadConfig.setHatSwitchCount(1);
     bleGamepadConfig.setWhichAxes(false, false, true, false, false, true, false, false);
-    //bleGamepadConfig.setVid(0xe502);
-    //bleGamepadConfig.setPid(0xabcd);
+    // bleGamepadConfig.setVid(0xe502);
+    // bleGamepadConfig.setPid(0xabcd);
 
     // Fill every Device Information Service characteristic with an identifiable
     // value so a GATT browser can confirm each one is present and readable.

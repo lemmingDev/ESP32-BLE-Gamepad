@@ -88,6 +88,7 @@ jobs:
 
       - name: Flashing instructions
         run: |
+          # shellcheck disable=SC2016  # the backticks are Markdown, not command substitution
           {
             echo "### Test firmware — ${{ matrix.board }}"
             echo

@@ -21,11 +21,11 @@
 #define enableBrake true
 #define enableSteering true
 
-//int16_t simMin = 0x8000;      // -32767 --> Some non-Windows operating systems and web based gamepad testers don't like min axis set below 0, so 0 is set by default
-//int16_t axesCenter = 0x00;      
-int16_t simMin = 0x00;        // Set simulation minimum axes to zero.
+// int16_t simMin = 0x8000;      // -32767 --> Some non-Windows operating systems and web based gamepad testers don't like min axis set below 0, so 0 is set by default
+// int16_t axesCenter = 0x00;
+int16_t simMin = 0x00; // Set simulation minimum axes to zero.
 int16_t axesCenter = 0x3FFF;
-int16_t simMax = 0x7FFF;        // 32767 --> int16_t - 16 bit signed integer - Can be in decimal or hexadecimal
+int16_t simMax = 0x7FFF; // 32767 --> int16_t - 16 bit signed integer - Can be in decimal or hexadecimal
 int16_t stepAmount = 0xFF;
 uint16_t delayAmount = 25;
 
@@ -46,7 +46,7 @@ void setup()
     bleGamepadConfig.setHatSwitchCount(numOfHatSwitches);                                                                      // 1 by default
     bleGamepadConfig.setSimulationMin(simMin);
     bleGamepadConfig.setSimulationMax(simMax);
-    
+
     bleGamepad.begin(&bleGamepadConfig);
     // changing bleGamepadConfig after the begin function has no effect, unless you call the begin function again
 
@@ -128,7 +128,7 @@ void loop()
             bleGamepad.sendReport();
             delay(delayAmount);
         }
-        
+
         Serial.println("Move brake from max to min");
         for (int i = simMax; i > simMin; i -= stepAmount)
         {

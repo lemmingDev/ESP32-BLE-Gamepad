@@ -45,17 +45,17 @@
 
 // Friendly names for the Series X buttons (button numbers for
 // press()/release()/isPressed()).
-#define XBTN_A      BUTTON_1   // A
-#define XBTN_B      BUTTON_2   // B
-#define XBTN_X      BUTTON_3   // X
-#define XBTN_Y      BUTTON_4   // Y
-#define XBTN_LB     BUTTON_5   // Left bumper
-#define XBTN_RB     BUTTON_6   // Right bumper
-#define XBTN_LS     BUTTON_7   // Left stick click
-#define XBTN_RS     BUTTON_8   // Right stick click
-#define XBTN_SELECT BUTTON_9   // View (Select)
-#define XBTN_START  BUTTON_10  // Menu (Start)
-#define XBTN_GUIDE  BUTTON_11  // Xbox (Guide)
+#define XBTN_A BUTTON_1      // A
+#define XBTN_B BUTTON_2      // B
+#define XBTN_X BUTTON_3      // X
+#define XBTN_Y BUTTON_4      // Y
+#define XBTN_LB BUTTON_5     // Left bumper
+#define XBTN_RB BUTTON_6     // Right bumper
+#define XBTN_LS BUTTON_7     // Left stick click
+#define XBTN_RS BUTTON_8     // Right stick click
+#define XBTN_SELECT BUTTON_9 // View (Select)
+#define XBTN_START BUTTON_10 // Menu (Start)
+#define XBTN_GUIDE BUTTON_11 // Xbox (Guide)
 // Share has no button number: pressSpecialButton(BACK_BUTTON).
 
 BleGamepad bleGamepad;
@@ -63,93 +63,93 @@ BleGamepadConfiguration config;
 
 void setup()
 {
-  Serial.begin(115200);
+    Serial.begin(115200);
 
-  // Xbox Series X preset: 11 buttons, D-pad, sticks, triggers, Share.
-  config.setGamepadMode(GamepadMode::XInputSeriesX);
+    // Xbox Series X preset: 11 buttons, D-pad, sticks, triggers, Share.
+    config.setGamepadMode(GamepadMode::XInputSeriesX);
 
-  bleGamepad.begin(&config);
+    bleGamepad.begin(&config);
 }
 
 void loop()
 {
-  if (!bleGamepad.isConnected())
-  {
-    delay(500);
-    return;
-  }
+    if (!bleGamepad.isConnected())
+    {
+        delay(500);
+        return;
+    }
 
-  // Buttons, one tap each. Guide (XBTN_GUIDE) is deliberately left out:
-  // on a PC running Steam it opens the overlay and steals focus. To test
-  // Guide, just append XBTN_GUIDE to this array.
-  const uint8_t buttons[] = {XBTN_A, XBTN_B, XBTN_X, XBTN_Y, XBTN_LB, XBTN_RB,
-                             XBTN_LS, XBTN_RS, XBTN_SELECT, XBTN_START};
-  for (uint8_t i = 0; i < 10; i++)
-  {
-    bleGamepad.press(buttons[i]);
+    // Buttons, one tap each. Guide (XBTN_GUIDE) is deliberately left out:
+    // on a PC running Steam it opens the overlay and steals focus. To test
+    // Guide, just append XBTN_GUIDE to this array.
+    const uint8_t buttons[] = {XBTN_A, XBTN_B, XBTN_X, XBTN_Y, XBTN_LB, XBTN_RB,
+                               XBTN_LS, XBTN_RS, XBTN_SELECT, XBTN_START};
+    for (uint8_t i = 0; i < 10; i++)
+    {
+        bleGamepad.press(buttons[i]);
+        bleGamepad.sendReport();
+        delay(250);
+        bleGamepad.release(buttons[i]);
+        bleGamepad.sendReport();
+        delay(150);
+    }
+
+    // Share (BACK special).
+    bleGamepad.pressSpecialButton(BACK_BUTTON);
     bleGamepad.sendReport();
     delay(250);
-    bleGamepad.release(buttons[i]);
+    bleGamepad.releaseSpecialButton(BACK_BUTTON);
     bleGamepad.sendReport();
     delay(150);
-  }
 
-  // Share (BACK special).
-  bleGamepad.pressSpecialButton(BACK_BUTTON);
-  bleGamepad.sendReport();
-  delay(250);
-  bleGamepad.releaseSpecialButton(BACK_BUTTON);
-  bleGamepad.sendReport();
-  delay(150);
-
-  // Sticks: full deflection each way, then center.
-  bleGamepad.setLeftThumb(0, 32767);
-  delay(300);
-  bleGamepad.setLeftThumb(32767, 0);
-  delay(300);
-  bleGamepad.setLeftThumb(0, -32767);
-  delay(300);
-  bleGamepad.setLeftThumb(-32767, 0);
-  delay(300);
-  bleGamepad.setLeftThumb(0, 0);
-  bleGamepad.setRightThumb(0, 32767);
-  delay(300);
-  bleGamepad.setRightThumb(32767, 0);
-  delay(300);
-  bleGamepad.setRightThumb(0, -32767);
-  delay(300);
-  bleGamepad.setRightThumb(-32767, 0);
-  delay(300);
-  bleGamepad.setRightThumb(0, 0);
-
-  // Triggers: left full, right full, both half, released.
-  bleGamepad.setTriggers(32767, 0);
-  delay(300);
-  bleGamepad.setTriggers(0, 32767);
-  delay(300);
-  bleGamepad.setTriggers(16383, 16383);
-  delay(300);
-  bleGamepad.setTriggers(0, 0);
-
-  // D-pad: all 8 directions, then centered.
-  const uint8_t hats[] = {HAT_UP, HAT_UP_RIGHT, HAT_RIGHT, HAT_DOWN_RIGHT,
-                          HAT_DOWN, HAT_DOWN_LEFT, HAT_LEFT, HAT_UP_LEFT};
-  for (uint8_t i = 0; i < 8; i++)
-  {
-    bleGamepad.setHat1(hats[i]);
+    // Sticks: full deflection each way, then center.
+    bleGamepad.setLeftThumb(0, 32767);
     delay(300);
-  }
-  bleGamepad.setHat1(HAT_CENTERED);
+    bleGamepad.setLeftThumb(32767, 0);
+    delay(300);
+    bleGamepad.setLeftThumb(0, -32767);
+    delay(300);
+    bleGamepad.setLeftThumb(-32767, 0);
+    delay(300);
+    bleGamepad.setLeftThumb(0, 0);
+    bleGamepad.setRightThumb(0, 32767);
+    delay(300);
+    bleGamepad.setRightThumb(32767, 0);
+    delay(300);
+    bleGamepad.setRightThumb(0, -32767);
+    delay(300);
+    bleGamepad.setRightThumb(-32767, 0);
+    delay(300);
+    bleGamepad.setRightThumb(0, 0);
 
-  // Rumble from the host, if any arrived during the script.
-  if (bleGamepad.isXInputRumbleReceived())
-  {
-    Serial.printf("Rumble: strong=%d weak=%d L_trig=%d R_trig=%d\n",
-                  bleGamepad.getXInputStrongMotor(),
-                  bleGamepad.getXInputWeakMotor(),
-                  bleGamepad.getXInputLeftTriggerMagnitude(),
-                  bleGamepad.getXInputRightTriggerMagnitude());
-  }
+    // Triggers: left full, right full, both half, released.
+    bleGamepad.setTriggers(32767, 0);
+    delay(300);
+    bleGamepad.setTriggers(0, 32767);
+    delay(300);
+    bleGamepad.setTriggers(16383, 16383);
+    delay(300);
+    bleGamepad.setTriggers(0, 0);
 
-  delay(2000);
+    // D-pad: all 8 directions, then centered.
+    const uint8_t hats[] = {HAT_UP, HAT_UP_RIGHT, HAT_RIGHT, HAT_DOWN_RIGHT,
+                            HAT_DOWN, HAT_DOWN_LEFT, HAT_LEFT, HAT_UP_LEFT};
+    for (uint8_t i = 0; i < 8; i++)
+    {
+        bleGamepad.setHat1(hats[i]);
+        delay(300);
+    }
+    bleGamepad.setHat1(HAT_CENTERED);
+
+    // Rumble from the host, if any arrived during the script.
+    if (bleGamepad.isXInputRumbleReceived())
+    {
+        Serial.printf("Rumble: strong=%d weak=%d L_trig=%d R_trig=%d\n",
+                      bleGamepad.getXInputStrongMotor(),
+                      bleGamepad.getXInputWeakMotor(),
+                      bleGamepad.getXInputLeftTriggerMagnitude(),
+                      bleGamepad.getXInputRightTriggerMagnitude());
+    }
+
+    delay(2000);
 }

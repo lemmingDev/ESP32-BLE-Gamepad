@@ -49,7 +49,7 @@ BleGamepadConfiguration advConfig;
 unsigned long lastStateTime = 0;
 size_t lastNusSubscribers = 0;
 unsigned long nusGreetAt = 0; // millis() timestamp for the delayed greeting, 0 = none pending
-String nusLine; // Accumulates one incoming NUS line
+String nusLine;               // Accumulates one incoming NUS line
 
 uint8_t lastOutput[REPORT_LEN];
 bool haveOutput = false;
@@ -151,7 +151,8 @@ String toHex(const uint8_t *data, uint16_t len)
     s.reserve(len * 2);
     for (uint16_t i = 0; i < len; i++)
     {
-        if (data[i] < 0x10) s += "0";
+        if (data[i] < 0x10)
+            s += "0";
         s += String(data[i], HEX);
     }
     return s;
@@ -163,13 +164,16 @@ int fromHex(const String &hex, uint8_t *buf, uint16_t maxLen)
     String h;
     for (unsigned int i = 0; i < hex.length(); i++)
     {
-        if (hex[i] != ' ') h += hex[i];
+        if (hex[i] != ' ')
+            h += hex[i];
     }
-    if (h.length() == 0 || (h.length() % 2) != 0 || h.length() / 2 > maxLen) return -1;
+    if (h.length() == 0 || (h.length() % 2) != 0 || h.length() / 2 > maxLen)
+        return -1;
     for (unsigned int i = 0; i < h.length(); i++)
     {
         char c = h[i];
-        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) return -1;
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')))
+            return -1;
     }
     for (unsigned int i = 0; i < h.length() / 2; i++)
     {
@@ -180,23 +184,86 @@ int fromHex(const String &hex, uint8_t *buf, uint16_t maxLen)
 
 bool setAxisByName(const String &name, int16_t value)
 {
-    if (name == "x") { bleGamepad.setX(value); stX = value; return true; }
-    if (name == "y") { bleGamepad.setY(value); stY = value; return true; }
-    if (name == "z") { bleGamepad.setZ(value); stZ = value; return true; }
-    if (name == "rx") { bleGamepad.setRX(value); stRX = value; return true; }
-    if (name == "ry") { bleGamepad.setRY(value); stRY = value; return true; }
-    if (name == "rz") { bleGamepad.setRZ(value); stRZ = value; return true; }
-    if (name == "s1") { bleGamepad.setSlider1(value); stS1 = value; return true; }
-    if (name == "s2") { bleGamepad.setSlider2(value); stS2 = value; return true; }
+    if (name == "x")
+    {
+        bleGamepad.setX(value);
+        stX = value;
+        return true;
+    }
+    if (name == "y")
+    {
+        bleGamepad.setY(value);
+        stY = value;
+        return true;
+    }
+    if (name == "z")
+    {
+        bleGamepad.setZ(value);
+        stZ = value;
+        return true;
+    }
+    if (name == "rx")
+    {
+        bleGamepad.setRX(value);
+        stRX = value;
+        return true;
+    }
+    if (name == "ry")
+    {
+        bleGamepad.setRY(value);
+        stRY = value;
+        return true;
+    }
+    if (name == "rz")
+    {
+        bleGamepad.setRZ(value);
+        stRZ = value;
+        return true;
+    }
+    if (name == "s1")
+    {
+        bleGamepad.setSlider1(value);
+        stS1 = value;
+        return true;
+    }
+    if (name == "s2")
+    {
+        bleGamepad.setSlider2(value);
+        stS2 = value;
+        return true;
+    }
     return false;
 }
 
 void setSpecial(const String &which, bool on, bool &ok)
 {
     ok = true;
-    if (which == "start") { if (on) { bleGamepad.pressStart(); } else { bleGamepad.releaseStart(); } }
-    else if (which == "select") { if (on) { bleGamepad.pressSelect(); } else { bleGamepad.releaseSelect(); } }
-    else { ok = false; }
+    if (which == "start")
+    {
+        if (on)
+        {
+            bleGamepad.pressStart();
+        }
+        else
+        {
+            bleGamepad.releaseStart();
+        }
+    }
+    else if (which == "select")
+    {
+        if (on)
+        {
+            bleGamepad.pressSelect();
+        }
+        else
+        {
+            bleGamepad.releaseSelect();
+        }
+    }
+    else
+    {
+        ok = false;
+    }
 }
 
 void pushState()
@@ -220,9 +287,21 @@ void handleCommand(String cmd)
 {
     cmd.toLowerCase();
 
-    if (cmd == "help") { printHelp(); return; }
-    if (cmd == "proto?") { NuSerial.println("proto " NUS_PROFILE_ID " " + String(NUS_PROTO_VER)); return; }
-    if (cmd == "status") { pushState(); return; }
+    if (cmd == "help")
+    {
+        printHelp();
+        return;
+    }
+    if (cmd == "proto?")
+    {
+        NuSerial.println("proto " NUS_PROFILE_ID " " + String(NUS_PROTO_VER));
+        return;
+    }
+    if (cmd == "status")
+    {
+        pushState();
+        return;
+    }
     if (cmd == "output?")
     {
         NuSerial.println(haveOutput ? "output " + toHex(lastOutput, REPORT_LEN) : "output none yet");
@@ -348,15 +427,26 @@ void handleCommand(String cmd)
         {
             int sp = cmd.indexOf(' ', idx);
             String tok = (sp > 0 || i == 3) ? cmd.substring(idx, sp > 0 ? sp : cmd.length()) : "";
-            if (tok.length() == 0) { ok = 0; break; }
+            if (tok.length() == 0)
+            {
+                ok = 0;
+                break;
+            }
             p[i] = tok.toInt();
-            if (p[i] < 0 || p[i] > 3) { ok = 0; break; }
+            if (p[i] < 0 || p[i] > 3)
+            {
+                ok = 0;
+                break;
+            }
             idx = sp + 1;
         }
         if (ok)
         {
             bleGamepad.setPowerStateAll((uint8_t)p[0], (uint8_t)p[1], (uint8_t)p[2], (uint8_t)p[3]);
-            stPower[0] = p[0]; stPower[1] = p[1]; stPower[2] = p[2]; stPower[3] = p[3];
+            stPower[0] = p[0];
+            stPower[1] = p[1];
+            stPower[2] = p[2];
+            stPower[3] = p[3];
             NuSerial.println("ok " + cmd);
         }
         else

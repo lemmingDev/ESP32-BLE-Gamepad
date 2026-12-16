@@ -69,6 +69,7 @@ echo "== boards/profiles:     [$BOARDS] x [$PROFILES]"
 CFG="$HIL_REPO/hil_config.local.toml"
 CFG_BAK=""
 if [[ -f "$CFG" ]]; then CFG_BAK="$CFG.hil-sh.bak"; cp "$CFG" "$CFG_BAK"; fi
+# shellcheck disable=SC2329  # called by the EXIT trap below
 cleanup() {
   if [[ -n "$CFG_BAK" ]]; then mv "$CFG_BAK" "$CFG"; else rm -f "$CFG"; fi
 }

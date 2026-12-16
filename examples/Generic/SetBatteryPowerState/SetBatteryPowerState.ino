@@ -35,30 +35,30 @@ int batteryLevel = 100;
 
 void setup()
 {
-  Serial.begin(115200);
-  Serial.println("Starting BLE work!");
-  bleGamepad.begin();
+    Serial.begin(115200);
+    Serial.println("Starting BLE work!");
+    bleGamepad.begin();
 }
 
 void loop()
 {
-  if (bleGamepad.isConnected())
-  {
-    // bleGamepad.setPowerStateAll(POWER_STATE_PRESENT, POWER_STATE_NOT_DISCHARGING, POWER_STATE_CHARGING, POWER_STATE_GOOD); // Can set all values together or separate as below
-    bleGamepad.setBatteryPowerInformation(POWER_STATE_PRESENT);   // POWER_STATE_UNKNOWN or POWER_STATE_NOT_SUPPORTED or POWER_STATE_NOT_PRESENT or POWER_STATE_PRESENT
-    bleGamepad.setDischargingState(POWER_STATE_NOT_DISCHARGING);  // POWER_STATE_UNKNOWN or POWER_STATE_NOT_SUPPORTED or POWER_STATE_NOT_DISCHARGING or POWER_STATE_DISCHARGING
-    bleGamepad.setChargingState(POWER_STATE_CHARGING);            // POWER_STATE_UNKNOWN or POWER_STATE_NOT_SUPPORTED or POWER_STATE_NOT_CHARGING or POWER_STATE_CHARGING
-    bleGamepad.setPowerLevel(POWER_STATE_GOOD);                   // POWER_STATE_UNKNOWN or POWER_STATE_NOT_SUPPORTED or POWER_STATE_GOOD or POWER_STATE_CRITICAL
-
-    if (batteryLevel > 0)
+    if (bleGamepad.isConnected())
     {
-      batteryLevel -= 1;
+        // bleGamepad.setPowerStateAll(POWER_STATE_PRESENT, POWER_STATE_NOT_DISCHARGING, POWER_STATE_CHARGING, POWER_STATE_GOOD); // Can set all values together or separate as below
+        bleGamepad.setBatteryPowerInformation(POWER_STATE_PRESENT);  // POWER_STATE_UNKNOWN or POWER_STATE_NOT_SUPPORTED or POWER_STATE_NOT_PRESENT or POWER_STATE_PRESENT
+        bleGamepad.setDischargingState(POWER_STATE_NOT_DISCHARGING); // POWER_STATE_UNKNOWN or POWER_STATE_NOT_SUPPORTED or POWER_STATE_NOT_DISCHARGING or POWER_STATE_DISCHARGING
+        bleGamepad.setChargingState(POWER_STATE_CHARGING);           // POWER_STATE_UNKNOWN or POWER_STATE_NOT_SUPPORTED or POWER_STATE_NOT_CHARGING or POWER_STATE_CHARGING
+        bleGamepad.setPowerLevel(POWER_STATE_GOOD);                  // POWER_STATE_UNKNOWN or POWER_STATE_NOT_SUPPORTED or POWER_STATE_GOOD or POWER_STATE_CRITICAL
+
+        if (batteryLevel > 0)
+        {
+            batteryLevel -= 1;
+        }
+
+        Serial.print("Battery Level Set To: ");
+        Serial.println(batteryLevel);
+        bleGamepad.setBatteryLevel(batteryLevel);
+
+        delay(10000);
     }
-
-    Serial.print("Battery Level Set To: ");
-    Serial.println(batteryLevel);
-    bleGamepad.setBatteryLevel(batteryLevel);
-
-    delay(10000);
-  }
 }

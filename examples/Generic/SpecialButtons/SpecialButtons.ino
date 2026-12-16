@@ -45,7 +45,7 @@ void loop()
         delay(100);
         bleGamepad.releaseVolumeInc();
         delay(100);
-        
+
         Serial.println("Muting volume");
         bleGamepad.pressVolumeMute();
         delay(100);
@@ -54,7 +54,6 @@ void loop()
         bleGamepad.pressVolumeMute();
         delay(100);
         bleGamepad.releaseVolumeMute();
-
 
         Serial.println("Pressing menu and back");
         bleGamepad.pressMenu();

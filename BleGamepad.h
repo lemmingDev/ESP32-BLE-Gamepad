@@ -21,22 +21,22 @@
 #endif
 
 // Input capabilities
-#define BLE_CAP_BUTTONS    (1 << 0)
-#define BLE_CAP_AXES       (1 << 1)
-#define BLE_CAP_HAT        (1 << 2)
+#define BLE_CAP_BUTTONS (1 << 0)
+#define BLE_CAP_AXES (1 << 1)
+#define BLE_CAP_HAT (1 << 2)
 
 // Feedback capabilities
-#define BLE_CAP_RUMBLE     (1 << 0)
-#define BLE_CAP_PLAYERLED  (1 << 1)
-#define BLE_CAP_RGBLED     (1 << 2)
+#define BLE_CAP_RUMBLE (1 << 0)
+#define BLE_CAP_PLAYERLED (1 << 1)
+#define BLE_CAP_RGBLED (1 << 2)
 
 // Sensor capabilities
-#define BLE_CAP_GYRO       (1 << 0)
-#define BLE_CAP_ACCEL      (1 << 1)
+#define BLE_CAP_GYRO (1 << 0)
+#define BLE_CAP_ACCEL (1 << 1)
 
 class BleGamepad
 {
-  private:
+private:
     std::string deviceManufacturer;
     std::string deviceName;
     uint8_t tempHidReportDescriptor[512];
@@ -120,9 +120,9 @@ class BleGamepad
     void sendXInputReport();
     void sendGenericReport();
 
-  public:
+public:
     BleGamepadConfiguration configuration;
-    
+
     BleGamepad(std::string deviceName = "ESP32 BLE Gamepad", std::string deviceManufacturer = "Espressif", uint8_t batteryLevel = 100, bool delayAdvertising = false);
     void begin(BleGamepadConfiguration *config = nullptr);
     void end(void);
@@ -199,10 +199,10 @@ class BleGamepad
     uint8_t batteryLevel;
     bool delayAdvertising;
     bool isOutputReceived();
-    uint8_t* getOutputBuffer();
+    uint8_t *getOutputBuffer();
     bool isFeatureReceived();
-    uint8_t* getFeatureBuffer();
-    void setFeatureBuffer(const uint8_t* data, uint16_t length);
+    uint8_t *getFeatureBuffer();
+    void setFeatureBuffer(const uint8_t *data, uint16_t length);
     bool isPlayerLedReceived();
     uint8_t getPlayerLedIndex();
     bool isRumbleReceived();
@@ -241,7 +241,7 @@ class BleGamepad
     void setMotionControls(int16_t gX = 0, int16_t gY = 0, int16_t gZ = 0, int16_t aX = 0, int16_t aY = 0, int16_t aZ = 0);
     void setTouchpad(uint8_t pad, int16_t x = 0, int16_t y = 0, uint16_t pressure = 0);
 
-  protected:
+protected:
     virtual void onStarted(NimBLEServer *pServer) {};
 };
 

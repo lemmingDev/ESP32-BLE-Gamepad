@@ -30,63 +30,63 @@ BleGamepadConfiguration config;
 
 void setup()
 {
-  Serial.begin(115200);
-  Serial.println("Starting SInput Player LED...");
+    Serial.begin(115200);
+    Serial.println("Starting SInput Player LED...");
 
-  // Configure as SInput device
-  config.setAutoReport(false);
-  config.setGamepadMode(GamepadMode::SInput);
+    // Configure as SInput device
+    config.setAutoReport(false);
+    config.setGamepadMode(GamepadMode::SInput);
 
-  bleGamepad.begin(&config);
+    bleGamepad.begin(&config);
 
-  pinMode(LED_BUILTIN, OUTPUT);
-  digitalWrite(LED_BUILTIN, LOW);
+    pinMode(LED_BUILTIN, OUTPUT);
+    digitalWrite(LED_BUILTIN, LOW);
 }
 
 void loop()
 {
-  if (bleGamepad.isConnected())
-  {
-    // Poll for player LED commands from the host
-    if (bleGamepad.isPlayerLedReceived())
+    if (bleGamepad.isConnected())
     {
-      uint8_t playerLedIndex = bleGamepad.getPlayerLedIndex();
+        // Poll for player LED commands from the host
+        if (bleGamepad.isPlayerLedReceived())
+        {
+            uint8_t playerLedIndex = bleGamepad.getPlayerLedIndex();
 
-      // Light the onboard LED only for Player 1
-      if (playerLedIndex == 1)
-      {
-        digitalWrite(LED_BUILTIN, HIGH);
-      }
-      else
-      {
-        digitalWrite(LED_BUILTIN, LOW);
-      }
+            // Light the onboard LED only for Player 1
+            if (playerLedIndex == 1)
+            {
+                digitalWrite(LED_BUILTIN, HIGH);
+            }
+            else
+            {
+                digitalWrite(LED_BUILTIN, LOW);
+            }
 
-      Serial.print("Player LED index: ");
-      Serial.println(playerLedIndex);
+            Serial.print("Player LED index: ");
+            Serial.println(playerLedIndex);
+        }
+
+        // Toggle BUTTON_1 every 1 second as a heartbeat,
+        // so the host knows the device is alive and sending input reports
+        static bool buttonPressed = false;
+        static unsigned long lastToggleTime = 0;
+
+        if (millis() - lastToggleTime >= 1000)
+        {
+            lastToggleTime = millis();
+
+            if (buttonPressed)
+            {
+                bleGamepad.release(BUTTON_1);
+                buttonPressed = false;
+            }
+            else
+            {
+                bleGamepad.press(BUTTON_1);
+                buttonPressed = true;
+            }
+
+            bleGamepad.sendReport();
+        }
     }
-
-    // Toggle BUTTON_1 every 1 second as a heartbeat,
-    // so the host knows the device is alive and sending input reports
-    static bool buttonPressed = false;
-    static unsigned long lastToggleTime = 0;
-
-    if (millis() - lastToggleTime >= 1000)
-    {
-      lastToggleTime = millis();
-
-      if (buttonPressed)
-      {
-        bleGamepad.release(BUTTON_1);
-        buttonPressed = false;
-      }
-      else
-      {
-        bleGamepad.press(BUTTON_1);
-        buttonPressed = true;
-      }
-
-      bleGamepad.sendReport();
-    }
-  }
 }

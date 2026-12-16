@@ -17,9 +17,9 @@ class BleConnectionStatus : public NimBLEServerCallbacks, public NimBLECharacter
 public:
     BleConnectionStatus(void);
     bool connected = false;
-    void onConnect(NimBLEServer *pServer, NimBLEConnInfo& connInfo) override;
-    void onDisconnect(NimBLEServer *pServer, NimBLEConnInfo& connInfo, int reason) override;
-    void onAuthenticationComplete(NimBLEConnInfo& connInfo) override;
+    void onConnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo) override;
+    void onDisconnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo, int reason) override;
+    void onAuthenticationComplete(NimBLEConnInfo &connInfo) override;
 
     // Registered as the characteristic callback for the HID input report, so we can
     // log when a peer subscribes to it - the real signal that it wants the gamepad

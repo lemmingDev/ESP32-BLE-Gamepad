@@ -49,6 +49,7 @@
 //   APPLICATION / PHYSICAL / LOGICAL collections group related controls;
 //   every C0 closes the most recent A1.
 
+// clang-format off
 static const uint8_t XboxOneS_1708_HIDDescriptor[] = {
     // ===== Report 0x01 (main input, 16 bytes) =====
     0x05, 0x01,                     // USAGE_PAGE Generic Desktop
@@ -236,7 +237,9 @@ static const uint8_t XboxOneS_1708_HIDDescriptor[] = {
     0x81, 0x02,                     // INPUT Data (1 field x 8 bits)
     0xC0,                           // END_COLLECTION Application
 };
+// clang-format on
 
+// clang-format off
 static const uint8_t XboxOneS_1914_HIDDescriptor[] = {
     // ===== Report 0x01 (main input, 16 bytes) — identical fields to 1708
     // except the share slot below, which is Record (real Share button). =====
@@ -389,6 +392,7 @@ static const uint8_t XboxOneS_1914_HIDDescriptor[] = {
     0xC0,                           // END_COLLECTION Logical
     0xC0,                           // END_COLLECTION Application
 };
+// clang-format on
 
 // Descriptor sizes (used by BleGamepad.cpp HID setup to copy the active variant
 // into the report map). No backward-compat alias: callers use the two arrays above.

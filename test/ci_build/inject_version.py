@@ -6,11 +6,13 @@
 #     which also forces main.cpp to recompile, so the value printed on boot is a
 #     reliable "did my upload actually land?" check.
 
+import contextlib
 import subprocess
 import time
 from pathlib import Path
 
-Import("env")  # noqa: F821 (injected by PlatformIO)
+# ruff: noqa: F821 - PlatformIO injects Import() and env into SCons scripts
+Import("env")
 
 lib_root = Path(env["PROJECT_DIR"]).resolve().parent.parent
 
@@ -23,14 +25,12 @@ if props.is_file():
             break
 
 sha = ""
-try:
+with contextlib.suppress(OSError, subprocess.CalledProcessError):
     sha = subprocess.check_output(
         ["git", "-C", str(lib_root), "rev-parse", "--short", "HEAD"],
         text=True,
         stderr=subprocess.DEVNULL,
     ).strip()
-except Exception:
-    pass
 
 identifier = "ESP32-BLE-Gamepad " + version
 if sha:
@@ -38,8 +38,8 @@ if sha:
 
 build_time = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
-print("BLE_GAMEPAD_LIB_VERSION = %s" % identifier)
-print("BLE_GAMEPAD_BUILD_TIME  = %s" % build_time)
+print(f"BLE_GAMEPAD_LIB_VERSION = {identifier}")
+print(f"BLE_GAMEPAD_BUILD_TIME  = {build_time}")
 env.Append(CPPDEFINES=[
     ("BLE_GAMEPAD_LIB_VERSION", env.StringifyMacro(identifier)),
     ("BLE_GAMEPAD_BUILD_TIME", env.StringifyMacro(build_time)),

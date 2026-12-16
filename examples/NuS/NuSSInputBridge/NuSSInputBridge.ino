@@ -54,7 +54,7 @@ BleGamepadConfiguration config;
 unsigned long lastStateTime = 0;
 size_t lastNusSubscribers = 0;
 unsigned long nusGreetAt = 0; // millis() timestamp for the delayed greeting, 0 = none pending
-String nusLine; // Accumulates one incoming NUS line
+String nusLine;               // Accumulates one incoming NUS line
 
 // Local mirrors of device state for the `status` readout.
 int16_t stLX = 0, stLY = 0, stRX = 0, stRY = 0;
@@ -192,12 +192,36 @@ void handleCommand(String cmd)
 {
     cmd.toLowerCase();
 
-    if (cmd == "help") { printHelp(); return; }
-    if (cmd == "proto?") { NuSerial.println("proto " NUS_PROFILE_ID " " + String(NUS_PROTO_VER)); return; }
-    if (cmd == "status") { pushState(); return; }
-    if (cmd == "led?") { pushLed(); return; }
-    if (cmd == "rumble?") { pushRumble(); return; }
-    if (cmd == "rgb?") { pushRgb(); return; }
+    if (cmd == "help")
+    {
+        printHelp();
+        return;
+    }
+    if (cmd == "proto?")
+    {
+        NuSerial.println("proto " NUS_PROFILE_ID " " + String(NUS_PROTO_VER));
+        return;
+    }
+    if (cmd == "status")
+    {
+        pushState();
+        return;
+    }
+    if (cmd == "led?")
+    {
+        pushLed();
+        return;
+    }
+    if (cmd == "rumble?")
+    {
+        pushRumble();
+        return;
+    }
+    if (cmd == "rgb?")
+    {
+        pushRgb();
+        return;
+    }
 
     if (cmd.startsWith("press ") || cmd.startsWith("release "))
     {
@@ -205,7 +229,14 @@ void handleCommand(String cmd)
         int b = cmd.substring(press ? 6 : 8).toInt();
         if (b >= 1 && b <= 25)
         {
-            if (press) { bleGamepad.press(b); } else { bleGamepad.release(b); }
+            if (press)
+            {
+                bleGamepad.press(b);
+            }
+            else
+            {
+                bleGamepad.release(b);
+            }
             NuSerial.println(String(press ? "ok pressed " : "ok released ") + String(b));
         }
         else
@@ -224,9 +255,24 @@ void handleCommand(String cmd)
             String which = cmd.substring(6, s1);
             int16_t x = (int16_t)cmd.substring(s1 + 1, s2).toInt();
             int16_t y = (int16_t)cmd.substring(s2 + 1).toInt();
-            if (which == "left") { bleGamepad.setLeftThumb(x, y); stLX = x; stLY = y; NuSerial.println("ok " + cmd); }
-            else if (which == "right") { bleGamepad.setRightThumb(x, y); stRX = x; stRY = y; NuSerial.println("ok " + cmd); }
-            else { NuSerial.println("err usage: stick <left|right> <x> <y>"); }
+            if (which == "left")
+            {
+                bleGamepad.setLeftThumb(x, y);
+                stLX = x;
+                stLY = y;
+                NuSerial.println("ok " + cmd);
+            }
+            else if (which == "right")
+            {
+                bleGamepad.setRightThumb(x, y);
+                stRX = x;
+                stRY = y;
+                NuSerial.println("ok " + cmd);
+            }
+            else
+            {
+                NuSerial.println("err usage: stick <left|right> <x> <y>");
+            }
         }
         else
         {
@@ -242,9 +288,22 @@ void handleCommand(String cmd)
         {
             String which = cmd.substring(8, s1);
             int16_t v = (int16_t)cmd.substring(s1 + 1).toInt();
-            if (which == "left") { bleGamepad.setLeftTrigger(v); stLT = v; NuSerial.println("ok " + cmd); }
-            else if (which == "right") { bleGamepad.setRightTrigger(v); stRT = v; NuSerial.println("ok " + cmd); }
-            else { NuSerial.println("err usage: trigger <left|right> <v>"); }
+            if (which == "left")
+            {
+                bleGamepad.setLeftTrigger(v);
+                stLT = v;
+                NuSerial.println("ok " + cmd);
+            }
+            else if (which == "right")
+            {
+                bleGamepad.setRightTrigger(v);
+                stRT = v;
+                NuSerial.println("ok " + cmd);
+            }
+            else
+            {
+                NuSerial.println("err usage: trigger <left|right> <v>");
+            }
         }
         else
         {
@@ -276,7 +335,11 @@ void handleCommand(String cmd)
         {
             int sp = cmd.indexOf(' ', idx);
             String tok = (sp > 0 || i == 5) ? cmd.substring(idx, sp > 0 ? sp : cmd.length()) : "";
-            if (tok.length() == 0) { ok = 0; break; }
+            if (tok.length() == 0)
+            {
+                ok = 0;
+                break;
+            }
             v[i] = (int16_t)tok.toInt();
             idx = sp + 1;
         }
@@ -328,13 +391,22 @@ void handleCommand(String cmd)
             String which = cmd.substring(8, sp);
             String onoff = cmd.substring(sp + 1);
             uint8_t btn = 255;
-            if (which == "start") btn = START_BUTTON;
-            else if (which == "select") btn = SELECT_BUTTON;
-            else if (which == "home") btn = HOME_BUTTON;
+            if (which == "start")
+                btn = START_BUTTON;
+            else if (which == "select")
+                btn = SELECT_BUTTON;
+            else if (which == "home")
+                btn = HOME_BUTTON;
             if (btn != 255 && (onoff == "on" || onoff == "off"))
             {
-                if (onoff == "on") { bleGamepad.pressSpecialButton(btn); }
-                else { bleGamepad.releaseSpecialButton(btn); }
+                if (onoff == "on")
+                {
+                    bleGamepad.pressSpecialButton(btn);
+                }
+                else
+                {
+                    bleGamepad.releaseSpecialButton(btn);
+                }
                 NuSerial.println("ok " + cmd);
             }
             else
@@ -372,15 +444,26 @@ void handleCommand(String cmd)
         {
             int sp = cmd.indexOf(' ', idx);
             String tok = (sp > 0 || i == 3) ? cmd.substring(idx, sp > 0 ? sp : cmd.length()) : "";
-            if (tok.length() == 0) { ok = 0; break; }
+            if (tok.length() == 0)
+            {
+                ok = 0;
+                break;
+            }
             p[i] = tok.toInt();
-            if (p[i] < 0 || p[i] > 3) { ok = 0; break; }
+            if (p[i] < 0 || p[i] > 3)
+            {
+                ok = 0;
+                break;
+            }
             idx = sp + 1;
         }
         if (ok)
         {
             bleGamepad.setPowerStateAll((uint8_t)p[0], (uint8_t)p[1], (uint8_t)p[2], (uint8_t)p[3]);
-            stPower[0] = p[0]; stPower[1] = p[1]; stPower[2] = p[2]; stPower[3] = p[3];
+            stPower[0] = p[0];
+            stPower[1] = p[1];
+            stPower[2] = p[2];
+            stPower[3] = p[3];
             NuSerial.println("ok " + cmd);
         }
         else
