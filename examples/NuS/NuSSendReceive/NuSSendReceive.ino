@@ -153,18 +153,38 @@ void handleCommand(String cmd)
     // its original case.
     if (cmd.startsWith("echo ") || cmd.startsWith("ECHO "))
     {
-        String text = cmd.substring(5); // everything after "echo "
+        String text = cmd.substring(5);   // everything after "echo "
         NuSerial.println("echo " + text); // ACT: send the data straight back
         return;
     }
 
     cmd.toLowerCase();
 
-    if (cmd == "help") { printHelp(); return; }
-    if (cmd == "proto?") { NuSerial.println("proto " NUS_PROFILE_ID " " + String(NUS_PROTO_VER)); return; }
-    if (cmd == "status") { pushData(); return; }
-    if (cmd == "millis?") { NuSerial.println("millis " + String(millis())); return; }
-    if (cmd == "heap?") { NuSerial.println("heap " + String(ESP.getFreeHeap())); return; }
+    if (cmd == "help")
+    {
+        printHelp();
+        return;
+    }
+    if (cmd == "proto?")
+    {
+        NuSerial.println("proto " NUS_PROFILE_ID " " + String(NUS_PROTO_VER));
+        return;
+    }
+    if (cmd == "status")
+    {
+        pushData();
+        return;
+    }
+    if (cmd == "millis?")
+    {
+        NuSerial.println("millis " + String(millis()));
+        return;
+    }
+    if (cmd == "heap?")
+    {
+        NuSerial.println("heap " + String(ESP.getFreeHeap()));
+        return;
+    }
     if (cmd.startsWith("led "))
     {
         String onoff = cmd.substring(4);

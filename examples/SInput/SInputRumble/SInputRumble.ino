@@ -31,65 +31,65 @@ BleGamepadConfiguration config;
 
 void setup()
 {
-  Serial.begin(115200);
-  Serial.println("Starting SInput Rumble...");
+    Serial.begin(115200);
+    Serial.println("Starting SInput Rumble...");
 
-  // Configure as SInput device with rumble enabled
-  config.setAutoReport(false);
-  config.setGamepadMode(GamepadMode::SInput);
-  config.setEnableRumble(true);
+    // Configure as SInput device with rumble enabled
+    config.setAutoReport(false);
+    config.setGamepadMode(GamepadMode::SInput);
+    config.setEnableRumble(true);
 
-  bleGamepad.begin(&config);
+    bleGamepad.begin(&config);
 
-  // Uncomment to set up motor pins
-  // pinMode(WEAK_MOTOR_PIN, OUTPUT);
-  // pinMode(STRONG_MOTOR_PIN, OUTPUT);
+    // Uncomment to set up motor pins
+    // pinMode(WEAK_MOTOR_PIN, OUTPUT);
+    // pinMode(STRONG_MOTOR_PIN, OUTPUT);
 }
 
 void loop()
 {
-  if (bleGamepad.isConnected())
-  {
-    // Poll for rumble (haptic) commands from the host
-    if (bleGamepad.isRumbleReceived())
+    if (bleGamepad.isConnected())
     {
-      // Left amplitude = weak motor (0-255)
-      uint8_t weakMotor = bleGamepad.getRumbleLeftAmplitude();
+        // Poll for rumble (haptic) commands from the host
+        if (bleGamepad.isRumbleReceived())
+        {
+            // Left amplitude = weak motor (0-255)
+            uint8_t weakMotor = bleGamepad.getRumbleLeftAmplitude();
 
-      // Right amplitude = strong motor (0-255)
-      uint8_t strongMotor = bleGamepad.getRumbleRightAmplitude();
+            // Right amplitude = strong motor (0-255)
+            uint8_t strongMotor = bleGamepad.getRumbleRightAmplitude();
 
-      Serial.print("Rumble: weak=");
-      Serial.print(weakMotor);
-      Serial.print(" strong=");
-      Serial.println(strongMotor);
+            Serial.print("Rumble: weak=");
+            Serial.print(weakMotor);
+            Serial.print(" strong=");
+            Serial.println(strongMotor);
 
-      // Drive rumble motors here, e.g.:
-      // analogWrite(WEAK_MOTOR_PIN, weakMotor);
-      // analogWrite(STRONG_MOTOR_PIN, strongMotor);
+            // Drive rumble motors here, e.g.:
+            // analogWrite(WEAK_MOTOR_PIN, weakMotor);
+            // analogWrite(STRONG_MOTOR_PIN, strongMotor);
+        }
+
+        // Toggle BUTTON_1 every 1 second as a heartbeat,
+        // so the host knows the device is alive and sending input reports
+        static bool buttonPressed = false;
+        static unsigned long lastToggleTime = 0;
+
+        if (millis() - lastToggleTime >= 1000)
+        {
+            lastToggleTime = millis();
+
+            if (buttonPressed)
+            {
+                bleGamepad.release(BUTTON_1);
+                buttonPressed = false;
+            }
+            else
+            {
+                bleGamepad.press(BUTTON_1);
+                buttonPressed = true;
+            }
+
+            bleGamepad.sendReport();
+        }
     }
-
-    // Toggle BUTTON_1 every 1 second as a heartbeat,
-    // so the host knows the device is alive and sending input reports
-    static bool buttonPressed = false;
-    static unsigned long lastToggleTime = 0;
-
-    if (millis() - lastToggleTime >= 1000)
-    {
-      lastToggleTime = millis();
-
-      if (buttonPressed)
-      {
-        bleGamepad.release(BUTTON_1);
-        buttonPressed = false;
-      }
-      else
-      {
-        bleGamepad.press(BUTTON_1);
-        buttonPressed = true;
-      }
-
-      bleGamepad.sendReport();
-    }
-  }
 }

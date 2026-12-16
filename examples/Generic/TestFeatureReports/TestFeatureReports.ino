@@ -40,73 +40,73 @@ bool ledOn = false;
 
 void updateFeatureReport()
 {
-  digitalWrite(LED_BUILTIN, ledOn ? HIGH : LOW);
-  memset(featureReport, 0, sizeof(featureReport)); // Clear any leftover bytes from a previous, longer string
-  snprintf(featureReport, sizeof(featureReport), "LED=%s t=%lums", ledOn ? "ON" : "OFF", millis());
+    digitalWrite(LED_BUILTIN, ledOn ? HIGH : LOW);
+    memset(featureReport, 0, sizeof(featureReport)); // Clear any leftover bytes from a previous, longer string
+    snprintf(featureReport, sizeof(featureReport), "LED=%s t=%lums", ledOn ? "ON" : "OFF", millis());
 }
 
 void setup()
 {
-  Serial.begin(115200);
-  Serial.println("Starting BLE work!");
+    Serial.begin(115200);
+    Serial.println("Starting BLE work!");
 
-  pinMode(LED_BUILTIN, OUTPUT);
-  updateFeatureReport();
+    pinMode(LED_BUILTIN, OUTPUT);
+    updateFeatureReport();
 
-  bleGamepadConfig.setAutoReport(false);
-  bleGamepadConfig.setControllerType(CONTROLLER_TYPE_GAMEPAD); // CONTROLLER_TYPE_JOYSTICK, CONTROLLER_TYPE_GAMEPAD (DEFAULT), CONTROLLER_TYPE_MULTI_AXIS
+    bleGamepadConfig.setAutoReport(false);
+    bleGamepadConfig.setControllerType(CONTROLLER_TYPE_GAMEPAD); // CONTROLLER_TYPE_JOYSTICK, CONTROLLER_TYPE_GAMEPAD (DEFAULT), CONTROLLER_TYPE_MULTI_AXIS
 
-  bleGamepadConfig.setEnableFeatureReport(true);  // (Necessary) Enable Feature Report. Default is false.
-  bleGamepadConfig.setFeatureReportLength(sizeof(featureReport));  // (Optional) Set Report Length. The default value is 64 bytes.
+    bleGamepadConfig.setEnableFeatureReport(true);                  // (Necessary) Enable Feature Report. Default is false.
+    bleGamepadConfig.setFeatureReportLength(sizeof(featureReport)); // (Optional) Set Report Length. The default value is 64 bytes.
 
-  bleGamepadConfig.setButtonCount(numOfButtons);
+    bleGamepadConfig.setButtonCount(numOfButtons);
 
-  bleGamepadConfig.setAxesMin(0x0000); // 0 --> int16_t - 16 bit signed integer - Can be in decimal or hexadecimal
-  bleGamepadConfig.setAxesMax(0x7FFF); // 32767 --> int16_t - 16 bit signed integer - Can be in decimal or hexadecimal
+    bleGamepadConfig.setAxesMin(0x0000); // 0 --> int16_t - 16 bit signed integer - Can be in decimal or hexadecimal
+    bleGamepadConfig.setAxesMax(0x7FFF); // 32767 --> int16_t - 16 bit signed integer - Can be in decimal or hexadecimal
 
-  bleGamepad.begin(&bleGamepadConfig);
+    bleGamepad.begin(&bleGamepadConfig);
 
-  // Changing bleGamepadConfig after the begin function has no effect, unless you call the begin function again
+    // Changing bleGamepadConfig after the begin function has no effect, unless you call the begin function again
 }
 
 void loop()
 {
-  if (bleGamepad.isConnected())
-  {
-    // begin() sets up the feature report characteristic on a background task, so
-    // wait until we're connected (which implies that task has finished) before
-    // seeding it with our initial data.
-    static bool seeded = false;
-    if (!seeded)
+    if (bleGamepad.isConnected())
     {
-      bleGamepad.setFeatureBuffer((uint8_t*)featureReport, sizeof(featureReport));
-      seeded = true;
+        // begin() sets up the feature report characteristic on a background task, so
+        // wait until we're connected (which implies that task has finished) before
+        // seeding it with our initial data.
+        static bool seeded = false;
+        if (!seeded)
+        {
+            bleGamepad.setFeatureBuffer((uint8_t *)featureReport, sizeof(featureReport));
+            seeded = true;
+        }
+
+        // Poll for data the host has written into the feature report
+        if (bleGamepad.isFeatureReceived())
+        {
+            char *buffer = (char *)bleGamepad.getFeatureBuffer();
+            ledOn = (buffer[0] == 'O' && buffer[1] == 'N'); // "ON" vs "OFF"
+
+            updateFeatureReport();
+            bleGamepad.setFeatureBuffer((uint8_t *)featureReport, sizeof(featureReport)); // Publish the new state (and its timestamp) for the next read
+
+            Serial.print("Feature Report Updated: ");
+            Serial.println(featureReport);
+        }
+
+        // Toggle BUTTON_1 on a repeating timer, faster while the LED is on -- a
+        // second, Input-Report-based way to see the LED's state take effect.
+        static bool button1Pressed = false;
+        static unsigned long lastButtonToggleTime = 0;
+        unsigned long buttonToggleInterval = ledOn ? BUTTON_TOGGLE_INTERVAL_LED_ON_MS : BUTTON_TOGGLE_INTERVAL_LED_OFF_MS;
+        if (millis() - lastButtonToggleTime >= buttonToggleInterval)
+        {
+            lastButtonToggleTime = millis();
+            button1Pressed = !button1Pressed;
+            button1Pressed ? bleGamepad.press(BUTTON_1) : bleGamepad.release(BUTTON_1);
+            bleGamepad.sendReport(); // setAutoReport(false), so presses/releases need an explicit send
+        }
     }
-
-    // Poll for data the host has written into the feature report
-    if (bleGamepad.isFeatureReceived())
-    {
-      char* buffer = (char*)bleGamepad.getFeatureBuffer();
-      ledOn = (buffer[0] == 'O' && buffer[1] == 'N'); // "ON" vs "OFF"
-
-      updateFeatureReport();
-      bleGamepad.setFeatureBuffer((uint8_t*)featureReport, sizeof(featureReport)); // Publish the new state (and its timestamp) for the next read
-
-      Serial.print("Feature Report Updated: ");
-      Serial.println(featureReport);
-    }
-
-    // Toggle BUTTON_1 on a repeating timer, faster while the LED is on -- a
-    // second, Input-Report-based way to see the LED's state take effect.
-    static bool button1Pressed = false;
-    static unsigned long lastButtonToggleTime = 0;
-    unsigned long buttonToggleInterval = ledOn ? BUTTON_TOGGLE_INTERVAL_LED_ON_MS : BUTTON_TOGGLE_INTERVAL_LED_OFF_MS;
-    if (millis() - lastButtonToggleTime >= buttonToggleInterval)
-    {
-      lastButtonToggleTime = millis();
-      button1Pressed = !button1Pressed;
-      button1Pressed ? bleGamepad.press(BUTTON_1) : bleGamepad.release(BUTTON_1);
-      bleGamepad.sendReport(); // setAutoReport(false), so presses/releases need an explicit send
-    }
-  }
 }

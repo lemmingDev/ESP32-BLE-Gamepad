@@ -199,41 +199,41 @@
 #define VOLUME_DEC_BUTTON 6
 #define VOLUME_MUTE_BUTTON 7
 
-#define POWER_STATE_UNKNOWN         0 // 0b00
-#define POWER_STATE_NOT_SUPPORTED   1 // 0b01
-#define POWER_STATE_NOT_PRESENT     2 // 0b10
+#define POWER_STATE_UNKNOWN 0         // 0b00
+#define POWER_STATE_NOT_SUPPORTED 1   // 0b01
+#define POWER_STATE_NOT_PRESENT 2     // 0b10
 #define POWER_STATE_NOT_DISCHARGING 2 // 0b10
-#define POWER_STATE_NOT_CHARGING    2 // 0b10
-#define POWER_STATE_GOOD            2 // 0b10
-#define POWER_STATE_PRESENT         3 // 0b11
-#define POWER_STATE_DISCHARGING     3 // 0b11
-#define POWER_STATE_CHARGING        3 // 0b11
-#define POWER_STATE_CRITICAL        3 // 0b11
+#define POWER_STATE_NOT_CHARGING 2    // 0b10
+#define POWER_STATE_GOOD 2            // 0b10
+#define POWER_STATE_PRESENT 3         // 0b11
+#define POWER_STATE_DISCHARGING 3     // 0b11
+#define POWER_STATE_CHARGING 3        // 0b11
+#define POWER_STATE_CRITICAL 3        // 0b11
 
 // Gamepad mode: determines VID/PID, HID report descriptor, and output protocol.
 // Runtime switching is not possible (VID/PID and HID descriptor are set once at
 // begin()), so this is effectively a compile-time choice via configuration.
 enum class GamepadMode : uint8_t
 {
-    Generic = 0,        // Classic HID gamepad (default)
-    SInput = 1,         // SInput protocol (SDL3 hidapi)
-    XInputOneS = 2,     // Xbox One S — VID 0x045E, PID 0x02FD (broad Linux compat)
-    XInputSeriesX = 3   // Xbox Series X — VID 0x045E, PID 0x0B13 (Share button)
+    Generic = 0,      // Classic HID gamepad (default)
+    SInput = 1,       // SInput protocol (SDL3 hidapi)
+    XInputOneS = 2,   // Xbox One S — VID 0x045E, PID 0x02FD (broad Linux compat)
+    XInputSeriesX = 3 // Xbox Series X — VID 0x045E, PID 0x0B13 (Share button)
 };
 
 // SDL's hidapi driver only recognizes SInput (https://github.com/HandHeldLegend/SInput-HID)
 // devices advertising this exact VID/PID pair (hardcoded allowlist, not negotiated) -- see
 // GattVsHid.md. setEnableSInput(true) sets these automatically; call setVid()/setPid()
 // afterwards if you need to override them.
-#define SINPUT_USB_VID         0x2E8A
+#define SINPUT_USB_VID 0x2E8A
 #define SINPUT_USB_PID_GENERIC 0x10C6
 
 // XInput VID/PID — Microsoft Xbox controllers.
 // XInputOneS (default) uses One S PID for maximum Linux compatibility (kernel < 6.5).
 // XInputSeriesX uses Series X PID for Share button support (requires Linux 6.5+).
-#define XINPUT_USB_VID             0x045E
-#define XINPUT_PID_XBOX_ONE_S      0x02FD
-#define XINPUT_PID_XBOX_SERIES_X   0x0B13
+#define XINPUT_USB_VID 0x045E
+#define XINPUT_PID_XBOX_ONE_S 0x02FD
+#define XINPUT_PID_XBOX_SERIES_X 0x0B13
 
 class BleGamepadConfiguration
 {

@@ -48,7 +48,7 @@ BleGamepad bleGamepad("ESP32 Gamepad NuS Generic", "Espressif", 100, true);
 unsigned long lastStateTime = 0;
 size_t lastNusSubscribers = 0;
 unsigned long nusGreetAt = 0; // millis() timestamp for the delayed greeting, 0 = none pending
-String nusLine; // Accumulates one incoming NUS line
+String nusLine;               // Accumulates one incoming NUS line
 
 // Local mirrors of device state for the `status` readout. The library offers
 // no getters for axes/hats/battery (only isPressed()), so the sketch tracks
@@ -130,14 +130,54 @@ bool validTxPower(int v)
 
 bool setAxisByName(const String &name, int16_t value)
 {
-    if (name == "x") { bleGamepad.setX(value); stX = value; return true; }
-    if (name == "y") { bleGamepad.setY(value); stY = value; return true; }
-    if (name == "z") { bleGamepad.setZ(value); stZ = value; return true; }
-    if (name == "rx") { bleGamepad.setRX(value); stRX = value; return true; }
-    if (name == "ry") { bleGamepad.setRY(value); stRY = value; return true; }
-    if (name == "rz") { bleGamepad.setRZ(value); stRZ = value; return true; }
-    if (name == "s1") { bleGamepad.setSlider1(value); stS1 = value; return true; }
-    if (name == "s2") { bleGamepad.setSlider2(value); stS2 = value; return true; }
+    if (name == "x")
+    {
+        bleGamepad.setX(value);
+        stX = value;
+        return true;
+    }
+    if (name == "y")
+    {
+        bleGamepad.setY(value);
+        stY = value;
+        return true;
+    }
+    if (name == "z")
+    {
+        bleGamepad.setZ(value);
+        stZ = value;
+        return true;
+    }
+    if (name == "rx")
+    {
+        bleGamepad.setRX(value);
+        stRX = value;
+        return true;
+    }
+    if (name == "ry")
+    {
+        bleGamepad.setRY(value);
+        stRY = value;
+        return true;
+    }
+    if (name == "rz")
+    {
+        bleGamepad.setRZ(value);
+        stRZ = value;
+        return true;
+    }
+    if (name == "s1")
+    {
+        bleGamepad.setSlider1(value);
+        stS1 = value;
+        return true;
+    }
+    if (name == "s2")
+    {
+        bleGamepad.setSlider2(value);
+        stS2 = value;
+        return true;
+    }
     return false;
 }
 
@@ -257,15 +297,26 @@ void handleCommand(String cmd)
         {
             int sp = cmd.indexOf(' ', idx);
             String tok = (sp > 0 || i == 3) ? cmd.substring(idx, sp > 0 ? sp : cmd.length()) : "";
-            if (tok.length() == 0) { ok = 0; break; }
+            if (tok.length() == 0)
+            {
+                ok = 0;
+                break;
+            }
             p[i] = tok.toInt();
-            if (p[i] < 0 || p[i] > 3) { ok = 0; break; }
+            if (p[i] < 0 || p[i] > 3)
+            {
+                ok = 0;
+                break;
+            }
             idx = sp + 1;
         }
         if (ok)
         {
             bleGamepad.setPowerStateAll((uint8_t)p[0], (uint8_t)p[1], (uint8_t)p[2], (uint8_t)p[3]);
-            stPower[0] = p[0]; stPower[1] = p[1]; stPower[2] = p[2]; stPower[3] = p[3];
+            stPower[0] = p[0];
+            stPower[1] = p[1];
+            stPower[2] = p[2];
+            stPower[3] = p[3];
             NuSerial.println("ok " + cmd);
         }
         else

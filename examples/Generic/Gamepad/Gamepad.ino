@@ -46,8 +46,8 @@ void loop()
         bleGamepad.press(BUTTON_5);
         bleGamepad.press(BUTTON_16);
         bleGamepad.pressStart();
-        bleGamepad.setAxes(32767, 32767, 32767, 32767, 32767, 32767, 32767, 32767);       //(X, Y, Z, RX, RY, RZ)
-        //bleGamepad.setHIDAxes(32767, 32767, 32767, 32767, 32767, 32767, 32767, 32767);  //(X, Y, Z, RZ, RX, RY)
+        bleGamepad.setAxes(32767, 32767, 32767, 32767, 32767, 32767, 32767, 32767); //(X, Y, Z, RX, RY, RZ)
+        // bleGamepad.setHIDAxes(32767, 32767, 32767, 32767, 32767, 32767, 32767, 32767);  //(X, Y, Z, RZ, RX, RY)
         bleGamepad.setHat1(HAT_DOWN_RIGHT);
         // All axes, sliders, hats etc can also be set independently. See the IndividualAxes.ino example
         delay(500);
@@ -56,8 +56,8 @@ void loop()
         bleGamepad.release(BUTTON_5);
         bleGamepad.releaseStart();
         bleGamepad.setHat1(HAT_CENTERED);
-        bleGamepad.setAxes(0, 0, 0, 0, 0, 0, 0, 0);           //(X, Y, Z, RX, RY, RZ)
-        //bleGamepad.setHIDAxes(0, 0, 0, 0, 0, 0, 0, 0);      //(X, Y, Z, RZ, RX, RY)
+        bleGamepad.setAxes(0, 0, 0, 0, 0, 0, 0, 0); //(X, Y, Z, RX, RY, RZ)
+        // bleGamepad.setHIDAxes(0, 0, 0, 0, 0, 0, 0, 0);      //(X, Y, Z, RZ, RX, RY)
         delay(500);
     }
 }

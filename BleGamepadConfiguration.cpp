@@ -155,7 +155,7 @@ bool BleGamepadConfiguration::getEnableSInputRGB() const { return _enableSInputR
 GamepadMode BleGamepadConfiguration::getGamepadMode() const { return _gamepadMode; }
 uint16_t BleGamepadConfiguration::getOutputReportLength() const { return _outputReportLength; }
 uint16_t BleGamepadConfiguration::getFeatureReportLength() const { return _featureReportLength; }
-int8_t BleGamepadConfiguration::getTXPowerLevel() const { return _transmitPowerLevel; }	// Returns the power level that was set as the server started
+int8_t BleGamepadConfiguration::getTXPowerLevel() const { return _transmitPowerLevel; } // Returns the power level that was set as the server started
 
 void BleGamepadConfiguration::setWhichSpecialButtons(bool start, bool select, bool menu, bool home, bool back, bool volumeInc, bool volumeDec, bool volumeMute)
 {

@@ -17,14 +17,14 @@ BleOutputReceiver::~BleOutputReceiver()
     }
 }
 
-void BleOutputReceiver::onWrite(NimBLECharacteristic *pCharacteristic, NimBLEConnInfo& connInfo)
+void BleOutputReceiver::onWrite(NimBLECharacteristic *pCharacteristic, NimBLEConnInfo &connInfo)
 {
     // Retrieve data sent from the host
     std::string value = pCharacteristic->getValue();
 
-    const uint8_t* raw = (const uint8_t*)value.c_str();
+    const uint8_t *raw = (const uint8_t *)value.c_str();
     size_t length = 0;
-    const uint8_t* data = stripReportIdIfPresent(raw, value.length(), outputReportLength, length);
+    const uint8_t *data = stripReportIdIfPresent(raw, value.length(), outputReportLength, length);
 
     // Store the received data in the buffer
     for (size_t i = 0; i < std::min(length, (size_t)outputReportLength); i++)

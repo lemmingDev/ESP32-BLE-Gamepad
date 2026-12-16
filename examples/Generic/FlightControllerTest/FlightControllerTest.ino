@@ -40,10 +40,10 @@ void setup()
     bleGamepadConfig.setHatSwitchCount(numOfHatSwitches);                                                                      // 1 by default
     // Some non-Windows operating systems and web based gamepad testers don't like min axis set below 0, so 0 is set by default
     bleGamepadConfig.setAxesMin(0x8001); // -32767 --> int16_t - 16 bit signed integer - Can be in decimal or hexadecimal
-    bleGamepadConfig.setAxesMax(0x7FFF); // 32767 --> int16_t - 16 bit signed integer - Can be in decimal or hexadecimal 
+    bleGamepadConfig.setAxesMax(0x7FFF); // 32767 --> int16_t - 16 bit signed integer - Can be in decimal or hexadecimal
     // Shows how simulation control min/max axes can be set independently of the other axes
     bleGamepadConfig.setSimulationMin(-255); // -255 --> int16_t - 16 bit signed integer - Can be in decimal or hexadecimal
-    bleGamepadConfig.setSimulationMax(255); // 255 --> int16_t - 16 bit signed integer - Can be in decimal or hexadecimal
+    bleGamepadConfig.setSimulationMax(255);  // 255 --> int16_t - 16 bit signed integer - Can be in decimal or hexadecimal
     bleGamepad.begin(&bleGamepadConfig);
 
     // changing bleGamepadConfig after the begin function has no effect, unless you call the begin function again
@@ -79,14 +79,14 @@ void loop()
         bleGamepad.releaseSelect();
         bleGamepad.sendReport();
         delay(100);
-        
+
         bleGamepad.pressStart();
         bleGamepad.sendReport();
         delay(100);
         bleGamepad.releaseStart();
         bleGamepad.sendReport();
         delay(100);
-        
+
         Serial.println("Move x axis from center to min");
         for (int i = 0; i > -32767; i -= 256)
         {
