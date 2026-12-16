@@ -20,6 +20,9 @@ public:
     bool connected = false;
     // Copied from BleGamepadConfiguration::getConnParamsRequest() by BleGamepad::begin().
     ConnParamsRequest connParamsRequest = static_cast<ConnParamsRequest>(BLE_GAMEPAD_CONN_PARAMS_REQUEST);
+    // Set by BleGamepad::begin(): SInput mode with getSInputRequestSecurity(). Sends a security
+    // request to each host that connects over an unencrypted link.
+    bool requestSecurity = false;
     void onConnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo) override;
     void onDisconnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo, int reason) override;
     void onAuthenticationComplete(NimBLEConnInfo &connInfo) override;

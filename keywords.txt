@@ -219,6 +219,8 @@ getFeatureReportLength	KEYWORD2
 setFeatureReportLength	KEYWORD2
 getConnParamsRequest	KEYWORD2
 setConnParamsRequest	KEYWORD2
+getSInputRequestSecurity	KEYWORD2
+setSInputRequestSecurity	KEYWORD2
 
 #######################################
 # Constants

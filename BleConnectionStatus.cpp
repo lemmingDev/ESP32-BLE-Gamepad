@@ -22,6 +22,18 @@ void BleConnectionStatus::onConnect(NimBLEServer *pServer, NimBLEConnInfo &connI
         this->requestConnParams(pServer, connInfo.getConnHandle());
     }
 
+    // SInput mode: its Report characteristics don't require encryption (so Windows' generic
+    // BLE HID driver can read them unbonded), so no read is ever refused and nothing prompts
+    // the host to pair. macOS then subscribes and waits at "Connecting", and the gamepad never
+    // marks the link connected (below), so it sends no reports. Ask the host to pair. A bonded
+    // host just encrypts with its stored keys.
+    if (this->requestSecurity && !connInfo.isEncrypted())
+    {
+        int rc = 0;
+        bool ok = NimBLEDevice::startSecurity(connInfo.getConnHandle(), &rc);
+        NIMBLE_LOGD(LOG_TAG, "onConnect - security request %s, rc=%d", ok ? "sent" : "failed", rc);
+    }
+
     // A bonded central that reconnects may never fire onAuthenticationComplete
     // (no new pairing ceremony: the link just re-encrypts with stored keys).
     // Without this latch, `connected` stays false forever after any reboot and
