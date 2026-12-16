@@ -424,6 +424,28 @@ bleGamepad.setDischargingState(POWER_STATE_DISCHARGING);
 bleGamepad.setBatteryLevel(75); // also updates standard Battery Service
 ```
 
+The plug status comes from the power-state setters (the same values the BLE Battery Power State
+characteristic, 0x2A1A, reports), checked in this order:
+
+| Power state | Plug status |
+|-------------|-------------|
+| charging = `POWER_STATE_CHARGING` | Charging |
+| battery information = `POWER_STATE_NOT_PRESENT` or `POWER_STATE_NOT_SUPPORTED` | No Battery |
+| discharging = `POWER_STATE_DISCHARGING` | On Battery |
+| discharging = `POWER_STATE_NOT_DISCHARGING` and charging = `POWER_STATE_NOT_CHARGING` | Charged |
+| none of the above, but `setBatteryLevel()` was called or battery information = `POWER_STATE_PRESENT` | On Battery |
+| otherwise | Unknown |
+
+SDL ignores the charge level while the plug status is Unknown, so the second-last row makes a sketch
+that only calls `setBatteryLevel()` show its battery in SDL.
+
+With auto-report on (the default), changing the power state sends an input report right away, as
+`setBatteryLevel()` does. In SInput mode the library also resends the current input report after
+60 seconds without one (a heartbeat), so a host keeps getting battery and power state while no
+button or axis moves. Change the period with `config.setSInputHeartbeatMs(ms)` before `begin()`,
+`bleGamepad.setSInputHeartbeatMs(ms)` after it, or build-wide with
+`-D BLE_GAMEPAD_SINPUT_HEARTBEAT_MS=<ms>`. 0 turns it off.
+
 ## SDL3 Integration
 
 ### Requirements

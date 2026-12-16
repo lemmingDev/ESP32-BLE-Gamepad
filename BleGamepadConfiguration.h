@@ -228,6 +228,16 @@ enum class GamepadMode : uint8_t
 #define SINPUT_USB_VID 0x2E8A
 #define SINPUT_USB_PID_GENERIC 0x10C6
 
+// Build-wide default for setSInputHeartbeatMs(): in SInput mode, resend the current input
+// report after this many milliseconds without one, so battery and power-state changes
+// reach the host even while no button or axis moves. 0 turns the heartbeat off.
+// Override per build, e.g. -D BLE_GAMEPAD_SINPUT_HEARTBEAT_MS=5000.
+#ifndef BLE_GAMEPAD_SINPUT_HEARTBEAT_MS
+#define BLE_GAMEPAD_SINPUT_HEARTBEAT_MS 60000
+#endif
+// Lets sketches that build against several library versions test for the heartbeat API.
+#define BLE_GAMEPAD_HAS_SINPUT_HEARTBEAT 1
+
 // XInput VID/PID — Microsoft Xbox controllers.
 // XInputOneS (default) uses One S PID for maximum Linux compatibility (kernel < 6.5).
 // XInputSeriesX uses Series X PID for Share button support (requires Linux 6.5+).
@@ -274,6 +284,7 @@ private:
     uint16_t _outputReportLength;
     uint16_t _featureReportLength;
     int8_t _transmitPowerLevel;
+    uint32_t _sinputHeartbeatMs;
     uint8_t _sinputGamepadType;
     uint8_t _sinputFaceStyle;
     bool _enableTouchpad;
@@ -347,6 +358,7 @@ public:
     int8_t getTXPowerLevel() const;
     uint8_t getSInputGamepadType() const;
     uint8_t getSInputFaceStyle() const;
+    uint32_t getSInputHeartbeatMs() const;
 
     void setControllerType(uint8_t controllerType);
     void setAutoReport(bool value);
@@ -411,6 +423,11 @@ public:
     void setTXPowerLevel(int8_t value);
     void setSInputGamepadType(uint8_t value);
     void setSInputFaceStyle(uint8_t value);
+    // SInput mode only: resend the input report after this many ms without one, so the
+    // host sees battery/power-state changes without input. 0 = off. Default
+    // BLE_GAMEPAD_SINPUT_HEARTBEAT_MS (60000). BleGamepad::setSInputHeartbeatMs() changes it
+    // after begin().
+    void setSInputHeartbeatMs(uint32_t value);
     bool getEnableTouchpad() const;
     uint8_t getTouchpadCount() const;
     uint8_t getTouchpadFingerCount() const;
