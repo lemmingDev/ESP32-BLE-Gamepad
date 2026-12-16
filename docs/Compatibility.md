@@ -24,7 +24,7 @@ names the host, so the new behaviour can be fixed.
 | [`setConnParamsRequest()`](#setconnparamsrequest) | When the gamepad asks for low-latency connection parameters | 0.9.1 (#363) | `AfterEncryption` (new) | `OnConnect` | not before 0.14.0 | merged |
 | [`setSInputRequestSecurity()`](#setsinputrequestsecurity) | SInput mode: whether the gamepad asks each host to pair as it connects | 0.9.1 (#367) | `true` (new) | `false` | not before 0.14.0 | merged |
 | [`setSInputHeartbeatMs()`](#setsinputheartbeatms) | SInput mode: resend the current report while idle | 0.9.1 (#368) | `60000` ms (new) | `0` | — | merged |
-| [`setSInputReportOnOpen()`](#setsinputreportonopen) | SInput mode: send the current report as a host opens the gamepad | 0.9.2 (#TBD) | `true` (new) | `false` | not before 0.14.0 | proposed |
+| [`setSInputReportOnOpen()`](#setsinputreportonopen) | SInput mode: send the current report as a host opens the gamepad | 0.9.2 (#375) | `true` (new) | `false` | not before 0.14.0 | proposed |
 | [`setSeparateHatDescriptors()`](#setseparatehatdescriptors) | Hat switch layout in the Generic HID descriptor | 0.9.1 (#364) | `true` (new) | `false` | not before 0.14.0 | merged |
 
 0.9.0 contains none of these options. They arrived in 0.9.1, all on by default.
