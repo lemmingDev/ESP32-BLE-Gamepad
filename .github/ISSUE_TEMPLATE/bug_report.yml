@@ -64,7 +64,7 @@ body:
     attributes:
       label: ESP32-BLE-Gamepad version
       description: Release version, or commit hash if built from source.
-      placeholder: e.g. 0.9.0
+      placeholder: e.g. 0.9.1
 
   - type: input
     id: nimble-version
