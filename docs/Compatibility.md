@@ -21,13 +21,12 @@ names the host, so the new behaviour can be fixed.
 
 | Option | What it changes | Arrived | Default | Turn off with | Removed | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`setConnParamsRequest()`](#setconnparamsrequest) | When the gamepad asks for low-latency connection parameters | 0.9.1, planned (#363) | `AfterEncryption` (new) | `OnConnect` | not before 0.14.0 | merged |
-| [`setSInputRequestSecurity()`](#setsinputrequestsecurity) | SInput mode: whether the gamepad asks each host to pair as it connects | 0.9.1, planned (#367) | `true` (new) | `false` | not before 0.14.0 | merged |
-| [`setSInputHeartbeatMs()`](#setsinputheartbeatms) | SInput mode: resend the current report while idle | 0.9.1, planned (#368) | `60000` ms (new) | `0` | — | merged |
-| [`setSeparateHatDescriptors()`](#setseparatehatdescriptors) | Hat switch layout in the Generic HID descriptor | 0.9.1, planned (#364) | `true` (new) | `false` | not before 0.14.0 | merged |
+| [`setConnParamsRequest()`](#setconnparamsrequest) | When the gamepad asks for low-latency connection parameters | 0.9.1 (#363) | `AfterEncryption` (new) | `OnConnect` | not before 0.14.0 | merged |
+| [`setSInputRequestSecurity()`](#setsinputrequestsecurity) | SInput mode: whether the gamepad asks each host to pair as it connects | 0.9.1 (#367) | `true` (new) | `false` | not before 0.14.0 | merged |
+| [`setSInputHeartbeatMs()`](#setsinputheartbeatms) | SInput mode: resend the current report while idle | 0.9.1 (#368) | `60000` ms (new) | `0` | — | merged |
+| [`setSeparateHatDescriptors()`](#setseparatehatdescriptors) | Hat switch layout in the Generic HID descriptor | 0.9.1 (#364) | `true` (new) | `false` | not before 0.14.0 | merged |
 
-0.9.0 contains none of these options. They are planned for 0.9.1, all on by
-default. A version marked "planned" is confirmed when that release ships.
+0.9.0 contains none of these options. They arrived in 0.9.1, all on by default.
 
 ## How an option moves through its life
 
@@ -88,7 +87,7 @@ Troubleshooting Guide.
 
 | Release | Event |
 | --- | --- |
-| 0.9.1 (planned) | Arrives, default `AfterEncryption` |
+| 0.9.1 | Arrives, default `AfterEncryption` |
 | 0.14.0 at the earliest | `OnConnect` may be removed. `Never` isn't the old behaviour, so it stays. |
 
 ## setSInputRequestSecurity()
@@ -116,7 +115,7 @@ before, or stops connecting in SInput mode, set
 
 | Release | Event |
 | --- | --- |
-| 0.9.1 (planned) | Arrives, default `true` |
+| 0.9.1 | Arrives, default `true` |
 | 0.14.0 at the earliest | `false` may be removed |
 
 ## setSInputHeartbeatMs()
@@ -143,7 +142,7 @@ example by waking up or treating them as input, set it to `0` and open an issue.
 
 | Release | Event |
 | --- | --- |
-| 0.9.1 (planned) | Arrives, default `60000` ms |
+| 0.9.1 | Arrives, default `60000` ms |
 
 ## setSeparateHatDescriptors()
 
@@ -173,7 +172,7 @@ the host and the app.
 
 | Release | Event |
 | --- | --- |
-| 0.9.1 (planned) | Arrives, default `true` |
+| 0.9.1 | Arrives, default `true` |
 | 0.14.0 at the earliest | `false` may be removed |
 
 ## Changes without an option
@@ -185,7 +184,7 @@ cause.
 | Release | Change | Effect | Way back |
 | --- | --- | --- | --- |
 | 0.7.5 | Sliders in their own logical collections (#318) | Some games see the axes differently and need remapping | Stay on 0.7.3 |
-| 0.9.1 (planned) | SInput plug status worked out from the battery level and power state (#368) | SDL3 shows the battery level when only `setBatteryLevel()` is called; power-state changes send a report straight away | Stay on 0.9.0 |
+| 0.9.1 | SInput plug status worked out from the battery level and power state (#368) | SDL3 shows the battery level when only `setBatteryLevel()` is called; power-state changes send a report straight away | Stay on 0.9.0 |
 
 ## Adding an option
 
