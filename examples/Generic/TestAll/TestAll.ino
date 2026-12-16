@@ -19,8 +19,9 @@ void setup()
     bleGamepadConfig.setControllerType(CONTROLLER_TYPE_GAMEPAD); // CONTROLLER_TYPE_JOYSTICK, CONTROLLER_TYPE_GAMEPAD (DEFAULT), CONTROLLER_TYPE_MULTI_AXIS
     bleGamepadConfig.setButtonCount(numOfButtons);
     bleGamepadConfig.setHatSwitchCount(numOfHatSwitches);
-    // Uncomment for Unity (Input System < 1.20.0) compatibility:
-    // bleGamepadConfig.setSeparateHatDescriptors(true);
+    // Each hat has its own Physical Collection by default (needed by Unity Input System < 1.20.0).
+    // Uncomment to restore the 0.9.0 layout:
+    // bleGamepadConfig.setSeparateHatDescriptors(false);
     bleGamepadConfig.setVid(0xe502);
     bleGamepadConfig.setPid(0xabcd);
     // Some non-Windows operating systems and web based gamepad testers don't like min axis set below 0, so 0 is set by default

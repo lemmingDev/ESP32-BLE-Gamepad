@@ -46,8 +46,9 @@ void setup()
     bleGamepadConfig.setAutoReport(false);
     bleGamepadConfig.setButtonCount(numOfButtons);
     bleGamepadConfig.setHatSwitchCount(numOfHats);
-    // Uncomment for Unity (Input System < 1.20.0) compatibility or separate Physical Collections per hat:
-    // bleGamepadConfig.setSeparateHatDescriptors(true);
+    // Each hat has its own Physical Collection by default (needed by Unity Input System < 1.20.0).
+    // Uncomment to restore the 0.9.0 layout, with all hats in one collection:
+    // bleGamepadConfig.setSeparateHatDescriptors(false);
     bleGamepad.begin(&bleGamepadConfig);
 
     // changing bleGamepadConfig after the begin function has no effect, unless you call the begin function again

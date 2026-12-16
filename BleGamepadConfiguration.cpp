@@ -5,7 +5,7 @@ BleGamepadConfiguration::BleGamepadConfiguration() : _controllerType(CONTROLLER_
                                                      _hidReportId(3),
                                                      _buttonCount(16),
                                                      _hatSwitchCount(1),
-                                                     _separateHatDescriptors(false),
+                                                     _separateHatDescriptors(BLE_GAMEPAD_SEPARATE_HAT_DESCRIPTORS != 0),
                                                      _whichSpecialButtons{false, false, false, false, false, false, false, false},
                                                      _whichAxes{true, true, true, true, true, true, true, true},
                                                      _whichSimulationControls{false, false, false, false, false},
