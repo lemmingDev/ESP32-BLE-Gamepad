@@ -2,140 +2,71 @@
 
 ## Code style / linting
 
-Linting here happens in two layers, from smallest/lowest-risk to largest:
-
-1. **Line endings & whitespace** — [.editorconfig](.editorconfig) and [.gitattributes](.gitattributes),
-   enforced automatically by your editor/git, no extra tool to install.
-2. **C/C++ formatting** — [clang-format](https://clang.llvm.org/docs/ClangFormat.html), driven by
-   [.clang-format](.clang-format) at the repo root, run manually or via your editor.
-
-Both are checked in CI (`.github/workflows/lint.yml`) on every push and pull request, but neither **blocks**
-merging — the existing codebase predates these rules and is still catching up. Please still try to follow
-them in your own changes before opening a PR.
-
-### Line endings & whitespace
-
-[.editorconfig](.editorconfig) and [.gitattributes](.gitattributes) fix the most basic inconsistencies in
-the repo: some files use Windows CRLF line endings instead of Unix LF, and a few have stray tab characters
-instead of spaces.
-
-- **.editorconfig** is picked up automatically by most editors (VS Code, Visual Studio, CLion, Sublime,
-  vim/neovim via a small plugin, Notepad++ via a plugin) — it sets LF line endings, 4-space indentation, and
-  trims trailing whitespace for you as you type. No install needed on macOS/Linux; on Windows, VS Code and
-  Visual Studio support it out of the box, other editors may need a plugin (search "EditorConfig" in your
-  editor's extension marketplace).
-- **.gitattributes** tells git itself to normalize line endings to LF in the repository regardless of your
-  platform's `core.autocrlf` setting, so this doesn't require any per-contributor configuration.
-
-You can check for existing CRLF/tab issues yourself with (Git Bash/WSL/Linux/macOS shell — this uses only
-`$'...'` literal matching so it works with both GNU grep and macOS's built-in BSD grep, no `-P`/`-U` needed):
-```sh
-# CRLF line endings
-grep -rl $'\r' --include='*.cpp' --include='*.h' --include='*.hpp' --include='*.ino' . | grep -v '^\./test/'
-
-# Tab characters
-grep -rl $'\t' --include='*.cpp' --include='*.h' --include='*.hpp' --include='*.ino' . | grep -v '^\./test/'
-```
-This is the same check the CI "Lint / whitespace" job runs.
-
-**Previewing the whitespace fix**, without touching any files:
-
-CRLF diffs are misleading with a plain `diff` — the invisible `\r` makes *every* line look changed, even
-though only the line ending differs. Use `git diff --ignore-space-at-eol` instead, which shows nothing if
-CRLF removal is the only change (i.e. confirms the fix is purely cosmetic, no real content touched):
-```sh
-git diff --no-index --ignore-space-at-eol -- BleConnectionStatus.cpp <(sed 's/\r$//' BleConnectionStatus.cpp)
-```
-
-Tabs don't have that problem, so a plain diff already shows a minimal, readable result:
-```sh
-diff -u BleGamepadConfiguration.cpp <(sed 's/\t/ /g' BleGamepadConfiguration.cpp)
-```
-
-To see the raw invisible characters directly instead of a diff, `sed -n 'l'` prints `\r` and `\t` literally
-and works the same on macOS (BSD sed) and Linux (GNU sed) — unlike `cat -A`, which macOS's built-in `cat`
-doesn't support:
-```sh
-sed -n 'l' BleConnectionStatus.cpp | head                # \r$ at the end of each line = CRLF
-sed -n '137p' BleGamepadConfiguration.cpp | sed -n 'l'    # \t shown literally
-```
-
-(`<(...)` process substitution needs Git Bash/WSL/Linux/macOS shell, not plain PowerShell/cmd.)
-
-### Installing clang-format
-
-**macOS** (Homebrew):
-```sh
-brew install clang-format
-```
-
-**Linux** (Debian/Ubuntu):
-```sh
-sudo apt-get update
-sudo apt-get install clang-format
-```
-Other distros: `sudo dnf install clang-tools-extra` (Fedora), `sudo pacman -S clang` (Arch), or use the
-`pip install clang-format` package below.
-
-**Windows**, any of:
-- [LLVM installer](https://github.com/llvm/llvm-project/releases) — installs `clang-format.exe` and adds it
-  to `PATH` (check the box during setup, or add `C:\Program Files\LLVM\bin` manually).
-- `winget install LLVM.LLVM`
-- Visual Studio: enable the "C++ Clang tools for Windows" component in the Visual Studio Installer.
-
-**Any OS** (via pip, useful if you already have Python installed):
-```sh
-pip install clang-format
-```
-
-Verify it's on your `PATH`:
-```sh
-clang-format --version
-```
-
-### Using it
-
-From the repo root:
+Every pull request must pass the **Lint** workflow ([.github/workflows/lint.yml](.github/workflows/lint.yml))
+before it can be merged. Run the same checks locally before you push:
 
 ```sh
-# Check formatting without changing files (mirrors what CI runs)
-find . \( -name '*.cpp' -o -name '*.h' -o -name '*.hpp' -o -name '*.ino' \) -not -path './test/*' \
-  -print0 | xargs -0 clang-format --dry-run --Werror -style=file
-
-# Auto-fix formatting in place for files you've touched
-clang-format -i -style=file BleGamepad.cpp BleGamepad.h
+scripts/lint.sh            # every check
+scripts/lint.sh cpp        # one group: text, cpp, python, shell, yaml, links
+scripts/lint.sh fix        # apply clang-format to every C++ source
 ```
 
-On Windows PowerShell, the fix command works the same way (`clang-format -i -style=file BleGamepad.cpp`);
-the `find`/`xargs` check command needs a POSIX-style shell (Git Bash, WSL, or MSYS2).
+A clean run ends with `lint: OK`. Each group is a separate CI job, so a failing PR shows which group to look
+at.
 
-**Previewing what would change**, without touching the file, as a normal unified diff:
+| Group | Checks | Tool (version used in CI) |
+| --- | --- | --- |
+| `text` | LF line endings, valid UTF-8, no trailing whitespace (Markdown may end a line with two spaces), a final newline, no tabs in C++ sources, `keywords.txt` entries as `KEYWORD<TAB>TYPE` | git, Python 3 |
+| `cpp` | Formatting of every `.cpp`, `.h`, `.hpp` and `.ino`, per [.clang-format](.clang-format) | clang-format 23.1.5 |
+| `python` | Python scripts, with ruff's default rules | ruff 0.17.7 |
+| `shell` | Shell scripts | ShellCheck 0.12.0 |
+| `yaml` | Workflow and issue-template YAML, per [.yamllint.yml](.yamllint.yml); the workflows themselves | yamllint 1.38.0, actionlint 1.7.12 |
+| `links` | Links between files in this repo, in every Markdown file | lychee 0.24.2 |
+
+Formatting differs a little between clang-format versions, so use **23.1.5** to get the same result as CI.
+`scripts/lint.sh cpp` warns if your version differs.
+
+[.editorconfig](.editorconfig) sets LF line endings, UTF-8, 4-space indentation in C++ and trimming of
+trailing whitespace. Most editors pick it up automatically, which keeps the `text` checks passing as you
+type.
+
+### Installing the tools
+
+The Python-packaged tools, on any OS:
+
+```sh
+pip install clang-format==23.1.5 ruff==0.17.7 yamllint==1.38.0
+```
+
+The others:
+
+| Tool | macOS (Homebrew) | Linux | Windows |
+| --- | --- | --- | --- |
+| ShellCheck | `brew install shellcheck` | `apt install shellcheck`, or the [release binary](https://github.com/koalaman/shellcheck/releases) | `winget install koalaman.shellcheck` |
+| actionlint | `brew install actionlint` | the [release binary](https://github.com/rhysd/actionlint/releases) | the release binary |
+| lychee | `brew install lychee` | the [release binary](https://github.com/lycheeverse/lychee/releases) | the release binary |
+
+`scripts/lint.sh` needs a POSIX shell: on Windows use Git Bash or WSL. If you only change C++ code, the
+`text` and `cpp` groups are the ones that matter, and they only need git, Python and clang-format.
+
+### Fixing clang-format findings
+
+Run `scripts/lint.sh fix`, review the result with `git diff`, and commit it. To fix only the files you
+changed:
+
+```sh
+git diff --name-only --diff-filter=ACMR master... -- '*.cpp' '*.h' '*.hpp' '*.ino' \
+  | xargs clang-format -i -style=file
+```
+
+To preview what clang-format would change in one file, without touching it:
 
 ```sh
 diff -u BleGamepad.cpp <(clang-format -style=file BleGamepad.cpp)
 ```
 
-(On Windows, run this from Git Bash or WSL — `<(...)` process substitution isn't available in
-PowerShell/cmd.) This is the easiest way to see *why* a file disagrees — typical findings are
-reference-alignment issues (`NimBLEConnInfo& connInfo` → `NimBLEConnInfo &connInfo`), K&R-style braces
-(`if (...) {`) instead of Allman (`if (...)` then `{` on its own line), pointer alignment attached to the
-type (`NimBLEServer*` vs `NimBLEServer *`), and trailing whitespace on blank lines — all of which
-`clang-format -i` fixes in one pass.
-
-### Testing your changes before pushing
-
-To check only the files you've actually modified (much faster than scanning the whole repo), diff against
-`master`:
-
-```sh
-git diff --name-only --diff-filter=ACMR master... -- '*.cpp' '*.h' '*.hpp' '*.ino' \
-  | xargs -r clang-format --dry-run --Werror -style=file
-```
-
-This is the same check CI runs, just scoped to your branch. A clean run prints nothing and exits `0`.
-
-**Reading the output** — each violation is reported as `file:line:col: error: code should be
-clang-formatted`, followed by the offending line and a `^` pointing at the exact column, e.g.:
+Each finding is reported as `file:line:col: error: code should be clang-formatted`, followed by the line and
+a `^` at the column, for example:
 
 ```
 BleGamepad.h:95:17: error: code should be clang-formatted [-Wclang-format-violations]
@@ -143,18 +74,28 @@ BleGamepad.h:95:17: error: code should be clang-formatted [-Wclang-format-violat
                 ^
 ```
 
-You don't need to hand-fix these — run `clang-format -i -style=file <file>` on the flagged file(s) and
-re-run the check to confirm it's clean.
+Typical causes: `NimBLEServer*` instead of `NimBLEServer *` (pointers and references bind to the name),
+`if (...) {` instead of Allman braces (`{` on its own line), and trailing whitespace on blank lines.
 
-**Seeing CI's feedback on a PR** — once you push, open the pull request and look for the "Lint" workflow's
-checks (under the *Checks* tab or the status list at the bottom of the PR): "Lint / whitespace" for line
-endings and tabs, "Lint / clang-format" for formatting. Because both are non-blocking, they may show a
-warning icon rather than a red X even when they find issues — click *Details* on either to open its Actions
-log, which lists the affected files (and, for clang-format, the same `file:line:col` output shown above).
+Tables whose layout carries meaning, such as HID report descriptors with one item and its comment per row,
+are wrapped in `// clang-format off` and `// clang-format on` so they stay as written. Do the same for a new
+table like that, and keep the guarded block as small as possible.
 
 ### Editor integration (optional)
 
-Most editors will pick up `.clang-format` automatically once the extension/plugin is installed:
-- **VS Code**: [Clang-Format extension](https://marketplace.visualstudio.com/items?itemName=xaver.clang-format), or enable `C_Cpp.clang_format_style: file` if using the Microsoft C/C++ extension.
-- **CLion / other JetBrains IDEs**: built-in support — enable it under *Settings → Editor → Code Style → C/C++ → Enable ClangFormat*.
-- **Vim/Neovim**: `clang-format.py`/`clang-format.vim` shipped with LLVM, or format-on-save via your LSP client.
+Most editors use `.clang-format` once the extension or plugin is installed:
+
+- **VS Code**: the [Clang-Format extension](https://marketplace.visualstudio.com/items?itemName=xaver.clang-format), or `C_Cpp.clang_format_style: file` with the Microsoft C/C++ extension.
+- **CLion and other JetBrains IDEs**: built in, under *Settings → Editor → Code Style → C/C++ → Enable ClangFormat*.
+- **Vim/Neovim**: `clang-format.py` or `clang-format.vim` from LLVM, or format on save through your LSP client.
+
+Point the editor at clang-format 23.1.5 if you have more than one version installed.
+
+### git blame
+
+The one-off reformat of the whole codebase is listed in [.git-blame-ignore-revs](.git-blame-ignore-revs), so
+`git blame` skips it. GitHub's blame view does this automatically. For a local `git blame`, run once:
+
+```sh
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+```

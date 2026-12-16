@@ -20,6 +20,7 @@ device there first, then run this script.
 """
 
 import asyncio
+
 from bleak import BleakClient, BleakScanner
 
 DEVICE_NAME = "ESP32 BLE Gamepad"  # BleGamepad's default device name
@@ -42,7 +43,7 @@ async def find_feature_characteristic(client):
             for desc in char.descriptors:
                 if desc.uuid != REPORT_REF_DESC_UUID:
                     continue
-                report_id, report_type = await client.read_gatt_descriptor(desc.handle)
+                _report_id, report_type = await client.read_gatt_descriptor(desc.handle)
                 if report_type == REPORT_TYPE_FEATURE:
                     return char
     return None

@@ -1,0 +1,6 @@
+# Commits that only reformat code. git blame skips them with
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# (GitHub's blame view reads this file automatically.)
+
+# style: apply clang-format 23.1.5 to all C++ sources
+5961a373cf7e2f986a7e7269d16558791aa06bed

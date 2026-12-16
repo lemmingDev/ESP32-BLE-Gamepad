@@ -28,7 +28,7 @@ Symptom: Buttons not responding as expected or incorrect button assignments.
 
 Solution:
 - Review the button mapping configuration in your code.
-- Ensure that each button is correctly assigned according to the library's documentation. 
+- Ensure that each button is correctly assigned according to the library's documentation.
 
 ## Unity Input System Crashes or Mirrored Hat Switches:
 Symptom: Unity crashes when connecting a Generic mode gamepad, or multiple hat switches mirror each other's inputs (Unity Input System versions prior to `1.20.0`).
@@ -97,7 +97,7 @@ Solution:
 ## Device Name:
 Symptom: Name in testing software is generic such as '8 axis 16 button device with hat switch'.  
 
-Solution: **Linux**: 
+Solution: **Linux**:
 - Please contribute method if you know how
 
 Solution: **Windows**: You need to change a registry entry if you want that name changed

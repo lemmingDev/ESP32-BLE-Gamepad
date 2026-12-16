@@ -15,45 +15,80 @@ concurrency:
 
 permissions: {}
 
+# Every job runs one group of scripts/lint.sh, the same script contributors
+# run locally (see CONTRIBUTING.md). Tool versions are pinned so CI and a
+# local run give the same answer; bump them here and in scripts/lint.sh
+# together. All jobs block merging.
+
 jobs:
-  whitespace:
+  text:
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: read
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      # The codebase is still catching up (see CONTRIBUTING.md), so this
-      # reports issues without blocking merges.
-      - name: Check line endings and indentation
-        continue-on-error: true
-        run: |
-          echo "Checking for CRLF line endings (should be LF, see .gitattributes)..."
-          if grep -rl $'\r' --include='*.cpp' --include='*.h' --include='*.hpp' --include='*.ino' . | grep -v '^\./test/'; then
-            echo "::warning::CRLF line endings found in the file(s) listed above. Run 'git add --renormalize .' after .gitattributes is respected, or convert with dos2unix."
-          else
-            echo "None found."
-          fi
-
-          echo "Checking for tab characters (should be spaces, see .editorconfig)..."
-          if grep -rl $'\t' --include='*.cpp' --include='*.h' --include='*.hpp' --include='*.ino' . | grep -v '^\./test/'; then
-            echo "::warning::Tab characters found in the file(s) listed above."
-          else
-            echo "None found."
-          fi
+      - uses: actions/checkout@v7
+      - name: Line endings, encoding, whitespace, final newline, keywords.txt
+        run: scripts/lint.sh text
 
   clang-format:
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: read
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - run: pip install clang-format==23.1.5
+      - name: Check C++ formatting
+        run: scripts/lint.sh cpp
 
-      # Style is still catching up across the codebase (see CONTRIBUTING.md),
-      # so this check reports issues without blocking merges.
-      - name: Check formatting with clang-format
-        continue-on-error: true
+  python:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - run: pip install ruff==0.17.7
+      - name: Check Python scripts
+        run: scripts/lint.sh python
+
+  shell:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check shell scripts
         run: |
-          find . \( -name '*.cpp' -o -name '*.h' -o -name '*.hpp' -o -name '*.ino' \) \
-            -not -path './test/*' \
-            -print0 | xargs -0 clang-format --dry-run --Werror -style=file
+          git ls-files -z '*.sh' | xargs -0 \
+            docker run --rm -v "$PWD:/mnt" -w /mnt koalaman/shellcheck:v0.12.0 -S style
+
+  yaml:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - run: pip install yamllint==1.38.0
+      - name: Check YAML
+        run: yamllint .github .yamllint.yml
+      - name: Check workflows
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
+
+  links:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check links between files in this repo
+        run: |
+          git ls-files -z '*.md' | xargs -0 \
+            docker run --rm -v "$PWD:/input" -w /input lycheeverse/lychee:0.24.2 --offline --no-progress

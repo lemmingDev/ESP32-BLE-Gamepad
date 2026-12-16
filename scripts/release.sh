@@ -78,10 +78,10 @@ repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 
 if [ -z "$remote" ]; then
-  tracking_remote="$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null | cut -d/ -f1 || true)"
+  tracking_remote="$(git rev-parse --abbrev-ref --symbolic-full-name "@{u}" 2>/dev/null | cut -d/ -f1 || true)"
   if [ -n "$tracking_remote" ]; then
     remote="$tracking_remote"
-  elif git remote | grep -qx origin; then
+  elif grep -qx origin <<<"$(git remote)"; then
     remote="origin"
   elif [ "$(git remote | wc -l | tr -d ' ')" = "1" ]; then
     remote="$(git remote)"
@@ -95,7 +95,7 @@ if [ -z "$remote" ]; then
   exit 1
 fi
 
-if ! git remote | grep -qx "$remote"; then
+if ! grep -qx "$remote" <<<"$(git remote)"; then
   echo "error: remote '$remote' is not configured. Configured remotes:" >&2
   git remote -v >&2
   exit 1
