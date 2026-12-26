@@ -294,6 +294,7 @@ These free tools visualize all gamepad inputs (buttons, axes, triggers, D-pad) i
 | [HIDTester](https://github.com/rhunecke/HIDTester) | Windows, macOS, Linux | [Source](https://github.com/rhunecke/HIDTester) | Lightweight, no install needed. Shows buttons, axes, D-pad, deadzone analysis, signal curves, polling rate. Built on SDL3. |
 | [Gamepad_Tester](https://github.com/zoltcode/Gamepad_Tester) | Windows, macOS, Linux | [Source](https://github.com/zoltcode/Gamepad_Tester) | C++23/SDL3/ImGui. Latency measurement, polling rate analysis, rumble testing, input visualization. Pre-built binaries available. |
 | [gamepad-tester.net](https://gamepad-tester.net) | Browser (all OS) | N/A | Browser-based, no install. Works in Chrome/Edge/Firefox. Shows all buttons/axes/triggers. |
+| [ControllerTest](https://controllertest.com/tools/) | Browser (all OS) | N/A | Free browser diagnostics: buttons, sticks, triggers, vibration, stick drift, circularity, deadzone, mapping, HID viewer. No download/sign-up; local readings; six languages. |
 
 Both HIDTester and Gamepad_Tester are built on SDL3, so they recognize SInput controllers natively (VID `0x2E8A`/PID `0x10C6`) and map buttons/axes correctly. The browser-based tester works with any mode but shows raw button indices instead of named buttons.
 
