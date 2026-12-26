@@ -22,7 +22,7 @@ names the host, so the new behaviour can be fixed.
 | Option | What it changes | Arrived | Default | Turn off with | Removed | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | [`setConnParamsRequest()`](#setconnparamsrequest) | When the gamepad asks for low-latency connection parameters | 0.9.1 (#363) | `AfterEncryption` (new) | `OnConnect` | not before 0.14.0 | merged |
-| [`setConnParamsWaitForConnect()`](#setconnparamswaitforconnect) | Original ESP32 only: an `AfterEncryption` request waits for `onConnect` | 0.9.2 (#TBD) | `true` on the original ESP32, `false` on other chips (new) | `false` | not before 0.14.0 | proposed |
+| [`setConnParamsWaitForConnect()`](#setconnparamswaitforconnect) | Original ESP32 only: an `AfterEncryption` request waits for `onConnect` | 0.9.2 (#378) | `true` on the original ESP32, `false` on other chips (new) | `false` | not before 0.14.0 | proposed |
 | [`setSInputRequestSecurity()`](#setsinputrequestsecurity) | SInput mode: whether the gamepad asks each host to pair as it connects | 0.9.1 (#367) | `true` (new) | `false` | not before 0.14.0 | merged |
 | [`setSInputHeartbeatMs()`](#setsinputheartbeatms) | SInput mode: resend the current report while idle | 0.9.1 (#368) | `60000` ms (new) | `0` | — | merged |
 | [`setSInputReportOnOpen()`](#setsinputreportonopen) | SInput mode: send the current report as a host opens the gamepad | 0.9.2 (#375) | `true` (new) | `false` | not before 0.14.0 | proposed |
