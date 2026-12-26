@@ -866,6 +866,7 @@ void BleGamepad::begin(BleGamepadConfiguration *config)
     BleGamepadConfiguration defaultConfig;
     configuration = config ? *config : defaultConfig;
     connectionStatus->connParamsRequest = configuration.getConnParamsRequest();
+    connectionStatus->connParamsWaitForConnect = configuration.getConnParamsWaitForConnect();
     connectionStatus->requestSecurity =
         (configuration.getGamepadMode() == GamepadMode::SInput || configuration.getEnableSInput()) &&
         configuration.getSInputRequestSecurity();

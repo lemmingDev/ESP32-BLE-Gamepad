@@ -245,6 +245,22 @@ enum class ConnParamsRequest : uint8_t
 #define BLE_GAMEPAD_CONN_PARAMS_REQUEST 0
 #endif
 
+// Build-wide default for setConnParamsWaitForConnect(), for when changing every sketch is
+// not practical, e.g. PlatformIO: build_flags = -DBLE_GAMEPAD_CONN_PARAMS_WAIT_FOR_CONNECT=0
+// 1 = with AfterEncryption, never ask before onConnect: when a bonded host's re-encryption
+// completes first, the request waits for onConnect. The default on the original ESP32, where
+// a request sent earlier can leave macOS on a connection with peripheral latency 22, which that
+// chip's controller waits out with input queued (~340 ms input lag). 0 = ask as soon as the
+// link is encrypted, as in 0.9.1; the default on the ESP32-C3, -S3 and others, which are
+// fastest on that connection.
+#ifndef BLE_GAMEPAD_CONN_PARAMS_WAIT_FOR_CONNECT
+#if defined(CONFIG_IDF_TARGET_ESP32)
+#define BLE_GAMEPAD_CONN_PARAMS_WAIT_FOR_CONNECT 1
+#else
+#define BLE_GAMEPAD_CONN_PARAMS_WAIT_FOR_CONNECT 0
+#endif
+#endif
+
 // Build-wide default for setSInputRequestSecurity(), for when changing every sketch
 // is not practical, e.g. PlatformIO: build_flags = -DBLE_GAMEPAD_SINPUT_REQUEST_SECURITY=0
 // (1 = ask each host to pair as it connects, the default; 0 = don't, as in 0.8.0).
@@ -336,6 +352,7 @@ private:
     uint8_t _touchpadCount;
     uint8_t _touchpadFingerCount;
     ConnParamsRequest _connParamsRequest;
+    bool _connParamsWaitForConnect;
     bool _sinputRequestSecurity;
     bool _sinputReportOnOpen;
 
@@ -485,6 +502,15 @@ public:
     ConnParamsRequest getConnParamsRequest() const;
     // When to ask the host for low-latency connection parameters; see ConnParamsRequest above.
     void setConnParamsRequest(ConnParamsRequest value);
+    bool getConnParamsWaitForConnect() const;
+    // With ConnParamsRequest::AfterEncryption: never send the request before onConnect. A bonded
+    // host's re-encryption can complete before NimBLE reports the connection; the request then
+    // waits for onConnect (encryption is already done, so it can't collide with it, #362).
+    // macOS answers a request sent before onConnect, then moves the link to its own 15 ms,
+    // latency 22 parameters, which the original ESP32 waits out with input queued (~340 ms).
+    // Default true on the original ESP32 (CONFIG_IDF_TARGET_ESP32), false on other chips
+    // (build-wide: BLE_GAMEPAD_CONN_PARAMS_WAIT_FOR_CONNECT).
+    void setConnParamsWaitForConnect(bool value);
     bool getSInputRequestSecurity() const;
     // SInput mode only: ask each host to pair (a security request) as it connects. SInput's
     // Report characteristics don't require encryption (for Windows' generic HID driver), so
