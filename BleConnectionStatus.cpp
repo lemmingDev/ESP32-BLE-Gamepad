@@ -17,7 +17,11 @@ void BleConnectionStatus::onConnect(NimBLEServer *pServer, NimBLEConnInfo &connI
     // LL Connection Parameters Request procedure (Raspberry Pi / Broadcom, for one) starts
     // encryption the moment it reconnects; a parameter request sent now collides with it,
     // encryption times out and the host drops the link, on every reconnect.
-    if (this->connParamsRequest == ConnParamsRequest::OnConnect)
+    this->connectedHandles.insert(connInfo.getConnHandle());
+    // A request that onAuthenticationComplete held back because encryption completed first
+    // (connParamsWaitForConnect) goes now; encryption is already done, so it can't collide.
+    if (this->connParamsRequest == ConnParamsRequest::OnConnect ||
+        this->connParamsWaitingHandles.erase(connInfo.getConnHandle()))
     {
         this->requestConnParams(pServer, connInfo.getConnHandle());
     }
@@ -60,6 +64,8 @@ void BleConnectionStatus::onDisconnect(NimBLEServer *pServer, NimBLEConnInfo &co
     NIMBLE_LOGD(LOG_TAG, "onDisconnectConnect - Disconnected Address: %s", std::string(connInfo.getAddress()).c_str());
     this->authenticatedConnHandles.erase(connInfo.getConnHandle());
     this->connParamsRequestedHandles.erase(connInfo.getConnHandle());
+    this->connectedHandles.erase(connInfo.getConnHandle());
+    this->connParamsWaitingHandles.erase(connInfo.getConnHandle());
     this->connected = !this->authenticatedConnHandles.empty();
 }
 
@@ -79,7 +85,22 @@ void BleConnectionStatus::onAuthenticationComplete(NimBLEConnInfo &connInfo)
 
     if (this->connParamsRequest == ConnParamsRequest::AfterEncryption)
     {
-        this->requestConnParams(NimBLEDevice::getServer(), connInfo.getConnHandle());
+        // On a bonded reconnect NimBLE can report the re-encryption before the connection
+        // (onConnect). macOS answers a request sent then, and about 600 ms later moves the link
+        // to its own 15 ms interval with peripheral latency 22. The original ESP32's controller
+        // waits out that latency with input queued: ~340 ms input lag for the whole connection.
+        // A request sent after onConnect gets a 30 ms interval, latency 0, which macOS keeps.
+        // The ESP32-C3 and -S3 don't wait the latency out (~10 ms on macOS's own parameters),
+        // so they ask at once (connParamsWaitForConnect defaults false there).
+        if (this->connParamsWaitForConnect && !this->connectedHandles.count(connInfo.getConnHandle()))
+        {
+            NIMBLE_LOGD(LOG_TAG, "onAuthenticationComplete - before onConnect: connection parameters wait for it");
+            this->connParamsWaitingHandles.insert(connInfo.getConnHandle());
+        }
+        else
+        {
+            this->requestConnParams(NimBLEDevice::getServer(), connInfo.getConnHandle());
+        }
     }
 }
 

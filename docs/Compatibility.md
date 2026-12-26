@@ -22,6 +22,7 @@ names the host, so the new behaviour can be fixed.
 | Option | What it changes | Arrived | Default | Turn off with | Removed | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | [`setConnParamsRequest()`](#setconnparamsrequest) | When the gamepad asks for low-latency connection parameters | 0.9.1 (#363) | `AfterEncryption` (new) | `OnConnect` | not before 0.14.0 | merged |
+| [`setConnParamsWaitForConnect()`](#setconnparamswaitforconnect) | Original ESP32 only: an `AfterEncryption` request waits for `onConnect` | 0.9.2 (#TBD) | `true` on the original ESP32, `false` on other chips (new) | `false` | not before 0.14.0 | proposed |
 | [`setSInputRequestSecurity()`](#setsinputrequestsecurity) | SInput mode: whether the gamepad asks each host to pair as it connects | 0.9.1 (#367) | `true` (new) | `false` | not before 0.14.0 | merged |
 | [`setSInputHeartbeatMs()`](#setsinputheartbeatms) | SInput mode: resend the current report while idle | 0.9.1 (#368) | `60000` ms (new) | `0` | — | merged |
 | [`setSInputReportOnOpen()`](#setsinputreportonopen) | SInput mode: send the current report as a host opens the gamepad | 0.9.2 (#375) | `true` (new) | `false` | not before 0.14.0 | proposed |
@@ -90,6 +91,46 @@ Troubleshooting Guide.
 | --- | --- |
 | 0.9.1 | Arrives, default `AfterEncryption` |
 | 0.14.0 at the earliest | `OnConnect` may be removed. `Never` isn't the old behaviour, so it stays. |
+
+## setConnParamsWaitForConnect()
+
+```cpp
+bleGamepadConfig.setConnParamsWaitForConnect(true);  // default on the original ESP32: never ask before onConnect
+bleGamepadConfig.setConnParamsWaitForConnect(false); // turn off: as in 0.9.1, ask as soon as the link is encrypted
+```
+
+Build-wide: `-DBLE_GAMEPAD_CONN_PARAMS_WAIT_FOR_CONNECT=0|1`. The default is 1
+when `CONFIG_IDF_TARGET_ESP32` is set and 0 on every other chip (C3, S3, ...).
+It only matters with `ConnParamsRequest::AfterEncryption`.
+
+**What it changes.** NimBLE can report that a bonded link is encrypted before
+it calls `onConnect`. With `AfterEncryption`, 0.9.1 then sends the connection
+parameter request straight away, before `onConnect`. With this option on, that
+request waits and goes out from `onConnect` instead. When `onConnect` comes
+first, as it usually does, nothing changes.
+
+**Why.** On macOS, a request sent before `onConnect` is answered with a 30 ms
+interval and no peripheral latency, and about 600 ms later macOS sets its own
+15 ms interval with a peripheral latency of 22. The original ESP32's controller
+waits out that latency before it sends a report, so button presses reach the
+Mac about 340 ms late, for as long as the connection lasts. A request sent
+after `onConnect` gets 30 ms with no latency, and presses arrive in about 25 ms
+(LeeNX/ESP32-BLE-Gamepad#9). The ESP32-C3 and ESP32-S3 don't wait out the
+latency (about 10 ms on macOS's own parameters), so they keep the 0.9.1
+behaviour. The original ESP32 doesn't use `OnConnect` instead, because that
+brings back the Raspberry Pi reconnect failure fixed in 0.9.1 (#362): the wait
+only applies to the rare encryption-first order.
+
+**When to turn it off.** If an original ESP32 reconnects to a host more slowly,
+or a host that worked with 0.9.1 drops the link on reconnect, set `false` and
+open an issue. See
+[High Latency or Unresponsive Controls](../TroubleshootingGuide.md) in the
+Troubleshooting Guide.
+
+| Release | Event |
+| --- | --- |
+| 0.9.2 | Arrives, default `true` on the original ESP32 |
+| 0.14.0 at the earliest | `false` may be removed |
 
 ## setSInputRequestSecurity()
 

@@ -112,6 +112,8 @@ Solution:
 - Minimize the use of delay functions in the code, as they can introduce latency.
 - Ensure that the BLE connection interval is set appropriately for low-latency communication.
 
+On a Mac, an original ESP32 (not C3 or S3) that reconnected to a bonded Mac can lag about a third of a second on every press, for as long as the connection lasts. 0.9.1 sometimes asks for connection parameters before `onConnect`, and macOS then sets a peripheral latency that the original ESP32 waits out. From 0.9.2 the original ESP32 waits for `onConnect` before it asks (`setConnParamsWaitForConnect()`, on by default there; see [Compatibility Options](docs/Compatibility.md#setconnparamswaitforconnect)). On 0.9.1, disconnecting and reconnecting usually clears it. If a host misbehaves with 0.9.2 on an original ESP32, try `bleGamepadConfig.setConnParamsWaitForConnect(false);` and open an issue.
+
 ## Pin Functionality Issues:
 Symptom: Certain GPIO pins not working as intended for button inputs or analog readings.  
 

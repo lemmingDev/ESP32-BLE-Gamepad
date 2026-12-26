@@ -20,6 +20,8 @@ public:
     bool connected = false;
     // Copied from BleGamepadConfiguration::getConnParamsRequest() by BleGamepad::begin().
     ConnParamsRequest connParamsRequest = static_cast<ConnParamsRequest>(BLE_GAMEPAD_CONN_PARAMS_REQUEST);
+    // Copied from BleGamepadConfiguration::getConnParamsWaitForConnect() by BleGamepad::begin().
+    bool connParamsWaitForConnect = BLE_GAMEPAD_CONN_PARAMS_WAIT_FOR_CONNECT != 0;
     // Set by BleGamepad::begin(): SInput mode with getSInputRequestSecurity(). Sends a security
     // request to each host that connects over an unencrypted link.
     bool requestSecurity = false;
@@ -37,6 +39,9 @@ public:
 private:
     std::set<uint16_t> authenticatedConnHandles;
     std::set<uint16_t> connParamsRequestedHandles;
+    // Links onConnect has run for, and links whose request waits for it (connParamsWaitForConnect).
+    std::set<uint16_t> connectedHandles;
+    std::set<uint16_t> connParamsWaitingHandles;
     void requestConnParams(NimBLEServer *pServer, uint16_t connHandle);
 };
 
