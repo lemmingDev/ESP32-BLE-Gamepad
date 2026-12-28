@@ -287,6 +287,7 @@ See the [examples/Generic/](../examples/Generic/) directory. Key examples:
 - Works in Steam (may need manual button mapping via Steam Input)
 
 ### Limitations
+- The HID report descriptor can be at most 512 bytes (150 before v0.8.0). Every button group, axis, hat and report adds to it; everything enabled with 4 hats is about 290 bytes, so normal configurations fit. If one doesn't, `begin()` logs an error and doesn't start. `getHidReportDescriptorSize()` gives the size after `begin()`
 - No built-in rumble support (requires custom Output Report handling)
 - No player LED or RGB LED support
 - No SDL3 native recognition (will work as generic gamepad)

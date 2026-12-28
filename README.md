@@ -264,7 +264,7 @@ If you prefer XInput mode, Steam Input maps Xbox controllers by default -- it wi
 
 Since version 3 of this library, the more efficient NimBLE library is used instead of the default BLE implementation. Please use the library manager to install it, or get it from here: https://github.com/h2zero/NimBLE-Arduino
 
-Since version 3, this library also supports a configurable HID descriptor, which allows users to customise how the device presents itself to the OS (number of buttons, hats, axes, sliders, simulation controls etc). See the examples for guidance.
+Since version 3, this library also supports a configurable HID descriptor, which allows users to customise how the device presents itself to the OS (number of buttons, hats, axes, sliders, simulation controls etc). See the examples for guidance. The descriptor can be at most 512 bytes (150 before v0.8.0), which every normal configuration fits: see [GenericMode.md](docs/GenericMode.md#limitations).
 
 This version endeavors to be compatible with the latest released version of NimBLE-Arduino through the Arduino Library Manager. The minimum is NimBLE-Arduino 2.6.0: older releases do not compile on arduino-esp32 4.x (see [TroubleshootingGuide.md](TroubleshootingGuide.md#compile-errors-after-updating-to-arduino-esp32-4x)).
 

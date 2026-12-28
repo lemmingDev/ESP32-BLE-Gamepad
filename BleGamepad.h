@@ -34,12 +34,23 @@
 #define BLE_CAP_GYRO (1 << 0)
 #define BLE_CAP_ACCEL (1 << 1)
 
+// The buffer the HID report descriptor is assembled in. A byte past the end goes to a spare one instead of the memory
+// after the buffer; begin() then sees that the size went over the capacity and doesn't start.
+struct HidDescriptorBuffer
+{
+    // A BLE attribute holds at most 512 bytes and the descriptor is sent as one, so a larger buffer would not help.
+    static constexpr int capacity = 512;
+    uint8_t bytes[capacity];
+    uint8_t spare;
+    uint8_t &operator[](int i) { return i < capacity ? bytes[i] : spare; }
+};
+
 class BleGamepad
 {
 private:
     std::string deviceManufacturer;
     std::string deviceName;
-    uint8_t tempHidReportDescriptor[512];
+    HidDescriptorBuffer tempHidReportDescriptor;
     int hidReportDescriptorSize;
     uint8_t hidReportSize;
     uint8_t numOfButtonBytes;
@@ -232,15 +243,15 @@ public:
     String getDeviceManufacturer();
     // Size (in bytes) of the HID input report and of the generated HID report
     // descriptor. Both are (re)computed from scratch on every begin() call and
-    // read 0 before the first one. The descriptor is assembled into a fixed
-    // tempHidReportDescriptor[512] buffer, so getHidReportDescriptorSize()
-    // approaching 512 means the current configuration is close to overflowing it.
+    // read 0 before the first one. The descriptor can be up to 512 bytes. If the
+    // configuration needs more, begin() logs an error and doesn't start, and
+    // getHidReportDescriptorSize() reads 0.
     uint8_t getHidReportSize() const { return hidReportSize; }
     int getHidReportDescriptorSize() const { return hidReportDescriptorSize; }
     // The generated HID report descriptor bytes (length = getHidReportDescriptorSize()).
     // Valid after begin(); points into the internal buffer. Handy for logging
     // it (see BLE_GAMEPAD_DEBUG) or asserting it in a test harness.
-    const uint8_t *getHidReportDescriptor() const { return tempHidReportDescriptor; }
+    const uint8_t *getHidReportDescriptor() const { return tempHidReportDescriptor.bytes; }
     void setGyroscope(int16_t gX = 0, int16_t gY = 0, int16_t gZ = 0);
     void setAccelerometer(int16_t aX = 0, int16_t aY = 0, int16_t aZ = 0);
     void setMotionControls(int16_t gX = 0, int16_t gY = 0, int16_t gZ = 0, int16_t aX = 0, int16_t aY = 0, int16_t aZ = 0);

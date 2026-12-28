@@ -114,20 +114,6 @@ void BleGamepad::resetButtons()
     memset(&_buttons, 0, sizeof(_buttons));
 }
 
-// Bounds-check macro for HID descriptor construction.  tempHidReportDescriptor
-// is a fixed-size buffer; this catches overflows at runtime before they corrupt
-// adjacent memory.
-#define HID_DESC_CHECK(n)                                                             \
-    do                                                                                \
-    {                                                                                 \
-        if (hidReportDescriptorSize + (n) > (int)sizeof(tempHidReportDescriptor))     \
-        {                                                                             \
-            NIMBLE_LOGE(LOG_TAG, "HID descriptor overflow at byte %d (need %d more)", \
-                        hidReportDescriptorSize, (n));                                \
-            return;                                                                   \
-        }                                                                             \
-    } while (0)
-
 void BleGamepad::buildSInputDescriptor()
 {
     // Verbatim 139-byte report descriptor from HandHeldLegend/SINPUT-LIB-HID
@@ -146,7 +132,7 @@ void BleGamepad::buildSInputDescriptor()
       0x15, 0x00, 0x26, 0xFF, 0x00, 0x75, 0x08, 0x95, 0x3F, 0x81, 0x02, 0x85, 0x03, 0x09, 0x24, 0x15,
       0x00, 0x26, 0xFF, 0x00, 0x75, 0x08, 0x95, 0x2F, 0x91, 0x02, 0xC0};
     // clang-format on
-    memcpy(tempHidReportDescriptor, k_sinput_hid_report_descriptor, sizeof(k_sinput_hid_report_descriptor));
+    memcpy(tempHidReportDescriptor.bytes, k_sinput_hid_report_descriptor, sizeof(k_sinput_hid_report_descriptor));
     hidReportDescriptorSize = sizeof(k_sinput_hid_report_descriptor);
 }
 
@@ -851,12 +837,12 @@ void BleGamepad::buildXInputDescriptor()
     GamepadMode mode = configuration.getGamepadMode();
     if (mode == GamepadMode::XInputSeriesX)
     {
-        memcpy(tempHidReportDescriptor, XboxOneS_1914_HIDDescriptor, XboxOneS_1914_DescriptorSize);
+        memcpy(tempHidReportDescriptor.bytes, XboxOneS_1914_HIDDescriptor, XboxOneS_1914_DescriptorSize);
         hidReportDescriptorSize = XboxOneS_1914_DescriptorSize;
     }
     else
     {
-        memcpy(tempHidReportDescriptor, XboxOneS_1708_HIDDescriptor, XboxOneS_1708_DescriptorSize);
+        memcpy(tempHidReportDescriptor.bytes, XboxOneS_1708_HIDDescriptor, XboxOneS_1708_DescriptorSize);
         hidReportDescriptorSize = XboxOneS_1708_DescriptorSize;
     }
 }
@@ -992,15 +978,13 @@ void BleGamepad::begin(BleGamepadConfiguration *config)
         buildGenericDescriptor();
     }
 
-    // tempHidReportDescriptor is a fixed buffer. A very large configuration (max
-    // buttons + every axis/simulation control + motion + hats + feature/output
-    // reports) can approach its capacity; if it is ever exceeded the writes above
-    // have already run past the end of the array, so fail loud here rather than
-    // ship a silently corrupt descriptor. getHidReportDescriptorSize() lets a
-    // caller watch the headroom.
-    if (hidReportDescriptorSize > (int)sizeof(tempHidReportDescriptor))
+    // The writes above can't run past the buffer (HidDescriptorBuffer), but the size counts every byte the
+    // configuration needs. Don't start with a cut-off descriptor: no host could use it.
+    if (hidReportDescriptorSize > HidDescriptorBuffer::capacity)
     {
-        NIMBLE_LOGE(LOG_TAG, "HID report descriptor (%d bytes) overflowed its %u-byte buffer", hidReportDescriptorSize, (unsigned)sizeof(tempHidReportDescriptor));
+        NIMBLE_LOGE(LOG_TAG, "HID report descriptor needs %d bytes, the limit is %d: not starting. Use fewer features.", hidReportDescriptorSize, HidDescriptorBuffer::capacity);
+        hidReportDescriptorSize = 0;
+        return;
     }
 
     // Set task priority from 5 to 1 in order to get ESP32-C3 working
@@ -2836,10 +2820,10 @@ void BleGamepad::taskServer(void *pvParameter)
 
     // --- setReportMap BEFORE setManufacturer (matches Mystfit's working order) ---
     uint8_t *customHidReportDescriptor = new uint8_t[BleGamepadInstance->hidReportDescriptorSize];
-    memcpy(customHidReportDescriptor, BleGamepadInstance->tempHidReportDescriptor, BleGamepadInstance->hidReportDescriptorSize);
+    memcpy(customHidReportDescriptor, BleGamepadInstance->tempHidReportDescriptor.bytes, BleGamepadInstance->hidReportDescriptorSize);
 
 #if BLE_GAMEPAD_DEBUG == 1
-    dumpHidReportDescriptor(BleGamepadInstance->tempHidReportDescriptor, BleGamepadInstance->hidReportDescriptorSize);
+    dumpHidReportDescriptor(BleGamepadInstance->tempHidReportDescriptor.bytes, BleGamepadInstance->hidReportDescriptorSize);
 #endif
 
     BleGamepadInstance->hid->setReportMap((uint8_t *)customHidReportDescriptor, BleGamepadInstance->hidReportDescriptorSize);
